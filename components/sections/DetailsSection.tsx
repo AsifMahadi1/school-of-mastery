@@ -19,12 +19,12 @@ import type { CSSProperties } from "react";
  */
 
 const details = [
-  /* "Fully Online" draws a screen on a stand in the mockup; presentation.png is
-   * that glyph from the client's own set (the colourful Discord SVG that sat
-   * here by mistake is used only where Discord is actually meant — the footer's
-   * social row). Boss: 'Discord icon টা রঙিন হয়ে গেছে। এটা অন্যান্য আইকনগুলোর মত
-   * হবে' — every icon here is the set's black line art inside a gold circle. */
-  { label: "Fully Online", icon: "/icons/presentation.png" },
+  /* "Fully Online" is a computer monitor in the mockup, and the client's icon
+   * set has no monitor in it (25 icons checked), so computer.png was drawn in
+   * the set's own line-art style: 512x512, black, ~6.2% stroke, art inside the
+   * same 78% box as calendar.png/wallet.png. The colourful Discord SVG that sat
+   * here by mistake stays only where Discord is really meant (the footer). */
+  { label: "Fully Online", icon: "/icons/computer.png" },
   { label: "Sun to Wed", icon: "/icons/calendar.png" },
   { label: "01 Month", icon: "/icons/hourglass.png" },
   { label: "09 to 11 PM", icon: "/icons/alarm.png" },
