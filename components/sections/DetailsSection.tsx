@@ -19,12 +19,12 @@ import type { CSSProperties } from "react";
  */
 
 const details = [
-  /* "Fully Online" is a computer monitor in the mockup, and the client's icon
-   * set has no monitor in it (25 icons checked), so computer.png was drawn in
-   * the set's own line-art style: 512x512, black, ~6.2% stroke, art inside the
-   * same 78% box as calendar.png/wallet.png. The colourful Discord SVG that sat
-   * here by mistake stays only where Discord is really meant (the footer). */
-  { label: "Fully Online", icon: "/icons/computer.png" },
+  /* Discord is the platform the classes run on, so the mockup's chip really is
+   * the Discord glyph — it just has to be black like the rest of the set
+   * (Boss: 'সবার প্রথম যে আইকন টা ছিলো সেটাকেই কালো করে দাও'). discord-black.svg
+   * is the same artwork as discord-icon-svgrepo-com.svg with fill #000; the
+   * colourful original stays where the brand colour is wanted (the footer). */
+  { label: "Fully Online", icon: "/icons/discord-black.svg" },
   { label: "Sun to Wed", icon: "/icons/calendar.png" },
   { label: "01 Month", icon: "/icons/hourglass.png" },
   { label: "09 to 11 PM", icon: "/icons/alarm.png" },
