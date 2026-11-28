@@ -202,14 +202,45 @@ button:focus-visible,
   margin-left: clamp(-48px, -2.5vw, 0px);
 }
 
-/* ---- Marquee mechanics (shared by the course card row and the video strip)
- * One set of cards is measured, duplicated enough times to cover two
- * viewports, and the track translates by exactly one set width per loop, so
- * the seam is invisible and the row streams right→left forever — Boss: the last
- * card arrives on screen and it starts over, i.e. back to the initial position,
- * which inside the loop happens with no visible jump. Only the track animates
- * (transform, linear, infinite) and the viewport clips, so the page never gets
- * a horizontal scrollbar.
+/* ---- Course card row: stepped autoplay carousel ------------------------
+ * A NATIVE horizontal scroller, so a finger swipe, a trackpad, a mouse drag and
+ * the keyboard can all move it by hand (Boss: 'হাতে স্ক্রল করারও অপশন রেখো'),
+ * plus a timer that advances it one card at a time and rests between steps. At
+ * the end the row sweeps back to the start in one visible movement — no clones,
+ * no seamless loop (Boss: 'ইনফিনিটি স্ক্রল দরকার নেই ... বাম থেকে ডানে একটা বড়
+ * স্ক্রল করে একেবারে শুরুতে চলে যাবে'). Hard edges, no fade, content column.
+ * ------------------------------------------------------------------ */
+.course-cards {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.course-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.course-cards li {
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-cards {
+    scroll-snap-type: none;
+  }
+}
+
+/* ---- Marquee mechanics (the video strip's continuous right→left row)
+ * One set of cards is measured, duplicated enough times to cover two viewports,
+ * and the track translates by exactly one set width per loop, so the seam is
+ * invisible and the row streams right→left forever (Boss asked for exactly this
+ * on the video strip). Only the track animates (transform, linear, infinite)
+ * and the viewport clips, so the page never gets a horizontal scrollbar.
  * Paused on hover, on keyboard focus inside the row, while dragged, and while
  * off-screen (a data-paused flag set from JS); with prefers-reduced-motion
  * there is no animation at all and the viewport becomes a native scroller.
