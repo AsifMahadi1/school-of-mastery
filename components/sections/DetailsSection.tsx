@@ -19,11 +19,17 @@ import type { CSSProperties } from "react";
  */
 
 const details = [
-  { label: "Fully Online", icon: "/icons/discord-icon-svgrepo-com.svg" },
+  /* "Fully Online" draws a screen on a stand in the mockup; presentation.png is
+   * that glyph from the client's own set (the colourful Discord SVG that sat
+   * here by mistake is used only where Discord is actually meant — the footer's
+   * social row). Boss: 'Discord icon টা রঙিন হয়ে গেছে। এটা অন্যান্য আইকনগুলোর মত
+   * হবে' — every icon here is the set's black line art inside a gold circle. */
+  { label: "Fully Online", icon: "/icons/presentation.png" },
   { label: "Sun to Wed", icon: "/icons/calendar.png" },
   { label: "01 Month", icon: "/icons/hourglass.png" },
   { label: "09 to 11 PM", icon: "/icons/alarm.png" },
-  { label: "৳ 2,900/month", icon: "/icons/wallet.png" },
+  /* No space after the Taka sign — exactly as the mockup sets it. */
+  { label: "৳2,900/month", icon: "/icons/wallet.png" },
 ];
 
 export default function DetailsSection() {
