@@ -1,0 +1,96 @@
+import type { EnrollmentInput } from "@/lib/enrollment";
+
+/**
+ * Google Sheets backend for the enrollment form.
+ *
+ * Rows are written by a small Apps Script Web App bound to the teacher's
+ * spreadsheet (see `google-apps-script/Code.gs`). That route was chosen over
+ * the Sheets API directly because:
+ *
+ *   - nothing secret lives in this repo (no service-account key, no GCP project)
+ *   - the same script can drop the payment screenshot into Drive and put its
+ *     link in the row — the one thing a bare Sheets API cannot do by itself
+ *   - the spreadsheet stays usable by hand: the teacher can add columns/notes,
+ *     and a manual edit never breaks the form.
+ *
+ * The script answers with JSON: `{ ok: true }` or
+ * `{ ok: false, duplicate?: boolean, error: string }`.
+ *
+ * The screenshot is sent as base64 inside the same JSON body (Apps Script
+ * cannot parse multipart/form-data). MAX_SCREENSHOT_BYTES in lib/screenshot.ts
+ * caps it, so the body stays a few MB at most.
+ */
+
+const webAppUrl = process.env.ENROLL_WEBAPP_URL;
+const webAppSecret = process.env.ENROLL_WEBAPP_SECRET ?? "";
+
+/** The Apps Script cold start + Drive write can take a few seconds. */
+const REQUEST_TIMEOUT_MS = 20_000;
+
+export type ScreenshotPayload = {
+  fileName: string;
+  contentType: string;
+  /** Raw base64, without the `data:` prefix. */
+  base64: string;
+};
+
+export type SubmitEnrollmentResult =
+  | { ok: true }
+  | { ok: false; duplicate: boolean; error: string };
+
+/**
+ * Appends one enrollment row through the Web App.
+ *
+ * Throws when the endpoint is unreachable or answers with something that is
+ * not the expected JSON — the caller logs it and shows a generic error. A
+ * `{ ok: false }` answer (duplicate transaction ID, rejected secret, …) is
+ * returned, not thrown, so the route can map it to the right status code.
+ */
+export async function submitEnrollment(
+  record: EnrollmentInput,
+  screenshot: ScreenshotPayload | null,
+): Promise<SubmitEnrollmentResult> {
+  if (!webAppUrl) {
+    throw new Error(
+      "ENROLL_WEBAPP_URL is not set — see .env.example and google-apps-script/README.md.",
+    );
+  }
+
+  const response = await fetch(webAppUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ secret: webAppSecret, ...record, screenshot }),
+    redirect: "follow",
+    cache: "no-store",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Enrollment endpoint returned HTTP ${response.status}.`);
+  }
+
+  const text = await response.text();
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    // A misconfigured deployment (access not "Anyone", script error page, …)
+    // answers with HTML instead of JSON.
+    throw new Error(`Enrollment endpoint did not return JSON: ${text.slice(0, 200)}`);
+  }
+
+  if (!data || typeof data !== "object") {
+    throw new Error("Enrollment endpoint returned an unexpected payload.");
+  }
+
+  const payload = data as { ok?: unknown; duplicate?: unknown; error?: unknown };
+  if (payload.ok === true) {
+    return { ok: true };
+  }
+
+  return {
+    ok: false,
+    duplicate: payload.duplicate === true,
+    error: typeof payload.error === "string" && payload.error ? payload.error : "Unknown error",
+  };
+}

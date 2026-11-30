@@ -1,0 +1,181 @@
+/**
+ * Google Apps Script Web App — "The School of Mastery" enrollment endpoint.
+ *
+ * This file is NOT part of the Next.js app. It is deployed inside the teacher's
+ * spreadsheet and is what actually appends each enrollment row (and saves the
+ * payment screenshot to Drive). Setup + deployment steps: see README.md in this
+ * folder.
+ *
+ * Contract with app/api/enroll/route.ts (POST, JSON body):
+ *   request  { secret, fullName, profession, phone, address,
+ *              paymentMethod, transactionId, screenshot: { fileName,
+ *              contentType, base64 } | null }
+ *   response { ok: true }
+ *          | { ok: false, duplicate?: true, error: string }
+ */
+
+// --- Settings (edit these) ----------------------------------------------
+
+// Must match ENROLL_WEBAPP_SECRET in the app's environment. Change it to your
+// own random string before deploying.
+var SECRET = 'CHANGE_ME';
+
+// Sheet (tab) the rows go into. Created with a header row if it is missing.
+var SHEET_NAME = 'Enrollments';
+
+// Leave '' when the script is BOUND to the spreadsheet (Extensions > Apps
+// Script from inside the sheet). Set it to the spreadsheet ID when the script
+// is standalone (ID = the long string in the sheet's URL).
+var SPREADSHEET_ID = '';
+
+// '' = the script owner's My Drive root. Set a folder ID to keep screenshots
+// together. The account running this script owns the files, so it can always
+// open them.
+var DRIVE_FOLDER_ID = '';
+
+var HEADERS = [
+  'Timestamp',
+  'Full Name',
+  'Profession',
+  'Phone',
+  'Address',
+  'Payment Method',
+  'Transaction ID',
+  'Status',
+  'Screenshot',
+];
+
+// 1-based column index of 'Transaction ID' in HEADERS — used for the duplicate
+// check.
+var TRANSACTION_COLUMN = 7;
+
+// --- Web App entry point -------------------------------------------------
+
+function doPost(e) {
+  var out;
+  try {
+    var raw = (e && e.postData && e.postData.contents) || '{}';
+    out = handle_(JSON.parse(raw));
+  } catch (err) {
+    out = { ok: false, error: 'Bad request: ' + (err && err.message ? err.message : err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(
+    ContentService.MimeType.JSON
+  );
+}
+
+// A GET is handy to confirm the deployment is live in a browser.
+function doGet() {
+  return ContentService.createTextOutput(
+    JSON.stringify({ ok: true, service: 'school-of-mastery-enrollments' })
+  ).setMimeType(ContentService.MimeType.JSON);
+}
+
+function handle_(body) {
+  if (SECRET && body.secret !== SECRET) {
+    return { ok: false, error: 'Unauthorized' };
+  }
+
+  var transactionId = String(body.transactionId || '').trim();
+  if (!transactionId) {
+    return { ok: false, error: 'Missing transactionId' };
+  }
+
+  // Two people submitting at the same moment must not both pass the duplicate
+  // check, so the read-check-append runs inside a script lock.
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = getSheet_();
+    if (findRow_(sheet, transactionId) !== -1) {
+      return { ok: false, duplicate: true, error: 'Duplicate transaction ID' };
+    }
+
+    var screenshotUrl = '';
+    if (body.screenshot && body.screenshot.base64) {
+      screenshotUrl = saveScreenshot_(body.screenshot, transactionId);
+    }
+
+    sheet.appendRow([
+      new Date(),
+      str_(body.fullName),
+      str_(body.profession),
+      str_(body.phone),
+      str_(body.address),
+      str_(body.paymentMethod),
+      transactionId,
+      'pending',
+      screenshotUrl,
+    ]);
+
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// --- Helpers -------------------------------------------------------------
+
+function getSpreadsheet_() {
+  if (SPREADSHEET_ID) {
+    return SpreadsheetApp.openById(SPREADSHEET_ID);
+  }
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (!active) {
+    throw new Error('Set SPREADSHEET_ID — this script is not bound to a spreadsheet.');
+  }
+  return active;
+}
+
+function getSheet_() {
+  var sheet = getSpreadsheet_().getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = getSpreadsheet_().insertSheet(SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/** Row number (1-based) of an existing transaction ID, or -1. */
+function findRow_(sheet, transactionId) {
+  var last = sheet.getLastRow();
+  if (last < 2) {
+    return -1;
+  }
+  var values = sheet.getRange(2, TRANSACTION_COLUMN, last - 1, 1).getValues();
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0]).trim() === transactionId) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
+
+function saveScreenshot_(shot, transactionId) {
+  var bytes = Utilities.base64Decode(shot.base64);
+  var name = sanitizeName_(shot.fileName || 'screenshot-' + transactionId);
+  var blob = Utilities.newBlob(bytes, shot.contentType || 'application/octet-stream', name);
+  var file = DRIVE_FOLDER_ID
+    ? DriveApp.getFolderById(DRIVE_FOLDER_ID).createFile(blob)
+    : DriveApp.createFile(blob);
+
+  // Payment screenshots are sensitive, so they stay private by default: the
+  // sheet owner (the account running this script) can open them anyway.
+  // Uncomment the next line if the sheet is shared with someone who also needs
+  // to open the images:
+  // file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  return file.getUrl();
+}
+
+function str_(value) {
+  return value === undefined || value === null ? '' : String(value);
+}
+
+function sanitizeName_(name) {
+  var cleaned = String(name).replace(/[^\w.\-]+/g, '_').replace(/^_+/, '');
+  return cleaned || 'screenshot';
+}

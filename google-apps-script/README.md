@@ -1,0 +1,77 @@
+# Google Sheets enrollment backend (Apps Script Web App)
+
+The enroll form does **not** talk to Google APIs directly. It POSTs the row to
+a small Apps Script Web App, which appends it to the teacher's spreadsheet and
+saves the payment screenshot in Google Drive.
+
+Why: nothing secret lives in this repo (no service-account key, no GCP
+project), the teacher keeps owning his sheet, and a bare Sheets API key could
+not store the screenshot anywhere.
+
+```
+browser  ──multipart──▶  /api/enroll  ──JSON+base64──▶  Apps Script Web App
+(EnrollForm)             (Next.js route)                 (Code.gs, runs as
+                                                          the sheet owner)
+                                                              │
+                                                    ▼                    ▼
+                                          Spreadsheet row        Drive file
+```
+
+## One-time setup (≈5 minutes)
+
+1. **Make the sheet.** Create a Google Sheet in the account that should own it
+   (the teacher's, or a shared account). Name it anything — the script creates
+   an `Enrollments` tab with headers on the first submission.
+
+2. **Open the script editor from inside that sheet:**
+   Extensions → Apps Script.
+
+3. **Paste the script.** Replace the default `Code.gs` contents with this
+   folder's `Code.gs`.
+
+4. **Set `SECRET`** in the pasted script to the value of
+   `ENROLL_WEBAPP_SECRET` from `.env.local` (they must match exactly).
+
+   Optional: set `DRIVE_FOLDER_ID` to a Drive folder where screenshots should
+   land (create the folder first, then copy the ID from its URL). Leave it `''`
+   to drop them in the owner's My Drive root.
+
+5. **Deploy:** Deploy → New deployment → **Select type: Web app**.
+   - Description: anything, e.g. `enrollments`
+   - **Execute as: Me** (so rows land in this sheet and files in this Drive)
+   - **Who has access: Anyone** — this is what lets the site POST to it; the
+     `secret` field is what actually guards it.
+   - Click Deploy, authorize the scopes (Sheets + Drive), then copy the
+     **Web app URL** (ends in `/exec`).
+
+6. **Put that URL in `.env.local`:**
+   ```
+   ENROLL_WEBAPP_URL="https://script.google.com/macros/s/XXXXXXXX/exec"
+   ```
+   Restart the dev/server process so it picks up the new env.
+
+## Verify
+
+Open the `/exec` URL in a browser. You should see:
+
+```json
+{"ok":true,"service":"school-of-mastery-enrollments"}
+```
+
+Then submit the form on the site: a new row appears in the `Enrollments` tab,
+and (if a screenshot was attached) a file appears in Drive with its link in the
+`Screenshot` column. Submitting the same transaction ID again returns the
+"already submitted" message and adds no row.
+
+## Notes
+
+- **Editing the code later:** after any change, Deploy → Manage deployments →
+  edit → **Version: New version**. Editing alone does not update the live URL.
+- **Column order** lives in `HEADERS` in `Code.gs`; `TRANSACTION_COLUMN` must
+  stay pointing at the `Transaction ID` column (used for the duplicate check).
+- **Screenshots are private** by default. To let other people with the sheet
+  open them, uncomment the `setSharing(...)` line in `saveScreenshot_`.
+- **Access is "Anyone", so keep `SECRET` long and random.** Rotate it by
+  changing it in both the script and `.env.local`.
+- The in-app rate limit (5 submissions / 10 min / IP) still applies on top of
+  the duplicate check.

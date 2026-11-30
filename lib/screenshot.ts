@@ -2,9 +2,10 @@
  * Screenshot rules — shared by the form (instant feedback) and the API route
  * (the real gate).
  *
- * Deliberately free of any server-only import (no mongodb here), so the client
- * component can use it without pulling the database driver into the bundle.
- * The storage itself lives in lib/upload.ts.
+ * Deliberately free of any server-only import, so the client component can use
+ * it without pulling server code into the bundle. The screenshots themselves
+ * are sent to the enrollment endpoint and stored in Google Drive from there
+ * (see lib/sheets.ts and google-apps-script/Code.gs).
  */
 
 export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024; // 5MB

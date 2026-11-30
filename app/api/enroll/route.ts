@@ -1,22 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { enrollmentSchema } from "@/lib/enrollment";
-import { ENROLLMENTS_COLLECTION, getDb } from "@/lib/mongodb";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { validateScreenshot } from "@/lib/screenshot";
-import { uploadScreenshot } from "@/lib/upload";
+import { submitEnrollment, type ScreenshotPayload } from "@/lib/sheets";
 
-// Route handlers use the Node.js runtime by default, which is what the
-// MongoDB driver needs (it opens TCP sockets).
+// The route reads the multipart body and talks to the Apps Script endpoint
+// over fetch, so it runs on the Node.js runtime (the default).
 
 /**
  * POST /api/enroll — the enrollment form.
  *
  * Accepts multipart/form-data (the screenshot rides along as a File). Validates
- * with the same zod schema the browser uses, uploads the screenshot through
- * lib/upload.ts, then stores one document in `enrollments`.
+ * with the same zod schema the browser uses, turns the screenshot into base64,
+ * then hands everything to lib/sheets.ts, which appends one row to the
+ * teacher's Google Sheet (and stores the screenshot in Drive).
  *
- * Every response is JSON { ok, error? }. Raw database errors are only ever
+ * Every response is JSON { ok, error? }. Raw backend errors are only ever
  * logged server-side — the client gets a friendly sentence.
  */
 export async function POST(request: NextRequest) {
@@ -66,48 +66,42 @@ export async function POST(request: NextRequest) {
   }
 
   // Optional screenshot — validated again here (the browser check is just UX).
-  let screenshotUrl = "";
+  let screenshot: ScreenshotPayload | null = null;
   const file = form.get("screenshot");
   if (file instanceof File && file.size > 0) {
     const check = validateScreenshot(file);
     if (!check.ok) {
       return NextResponse.json({ ok: false, error: check.error, field: "screenshot" }, { status: 400 });
     }
-    try {
-      screenshotUrl = await uploadScreenshot(file);
-    } catch (error) {
-      console.error("[enroll] screenshot upload failed:", error);
-      return NextResponse.json(
-        { ok: false, error: "We couldn't save your screenshot. Please try again.", field: "screenshot" },
-        { status: 500 },
-      );
-    }
+    screenshot = {
+      fileName: file.name || "screenshot",
+      contentType: file.type || "application/octet-stream",
+      base64: Buffer.from(await file.arrayBuffer()).toString("base64"),
+    };
   }
 
   try {
-    const db = await getDb();
-    await db.collection(ENROLLMENTS_COLLECTION).insertOne({
-      ...parsed.data,
-      screenshotUrl,
-      status: "pending",
-      createdAt: new Date(),
-    });
-  } catch (error) {
-    console.error("[enroll] insert failed:", error);
-    // If the insert fails after a screenshot was uploaded (e.g. a duplicate
-    // transaction ID), the GridFS file stays behind. TODO(storage): delete it
-    // here once the real storage is chosen — Cloudinary/S3 make that one call.
-    if ((error as { code?: number }).code === 11000) {
+    const result = await submitEnrollment(parsed.data, screenshot);
+    if (!result.ok) {
+      if (result.duplicate) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "This transaction ID has already been submitted. If that wasn't you, message us on WhatsApp or Discord and we'll sort it out.",
+            field: "transactionId",
+          },
+          { status: 409 },
+        );
+      }
+      console.error("[enroll] backend rejected the submission:", result.error);
       return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "This transaction ID has already been submitted. If that wasn't you, message us on WhatsApp or Discord and we'll sort it out.",
-          field: "transactionId",
-        },
-        { status: 409 },
+        { ok: false, error: "Something went wrong on our side. Please try again in a moment." },
+        { status: 500 },
       );
     }
+  } catch (error) {
+    console.error("[enroll] submit failed:", error);
     return NextResponse.json(
       { ok: false, error: "Something went wrong on our side. Please try again in a moment." },
       { status: 500 },

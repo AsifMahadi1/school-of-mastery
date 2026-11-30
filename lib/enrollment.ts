@@ -26,8 +26,8 @@ export const enrollmentSchema = z.object({
     .trim()
     .min(2, "Please enter your full name.")
     .max(80, "That name is too long."),
-  // Optional fields arrive as "" and are stored as "" (never undefined), so the
-  // Mongo document always has the same shape.
+  // Optional fields arrive as "" and are stored as "" (never undefined), so
+  // every row written to the sheet has the same shape.
   profession: z.string().trim().max(80, "That is too long."),
   phone: z
     .string()
@@ -46,11 +46,15 @@ export const enrollmentSchema = z.object({
 
 export type EnrollmentInput = z.infer<typeof enrollmentSchema>;
 
-/** What we store in the `enrollments` collection. */
-export type EnrollmentDoc = EnrollmentInput & {
-  screenshotUrl: string;
-  status: "pending";
-  createdAt: Date;
+/**
+ * A submission as it reaches the backend. The extra fields (screenshot link,
+ * status, timestamp) are added by the Apps Script Web App when it appends the
+ * row — see google-apps-script/Code.gs.
+ */
+export type EnrollmentRecord = EnrollmentInput & {
+  screenshotUrl?: string;
+  status?: "pending";
+  createdAt?: Date;
 };
 
 /** Client-side field list, so the labels/placeholders live in one place. */
