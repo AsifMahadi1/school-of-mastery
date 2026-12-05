@@ -13,6 +13,16 @@ import type { CSSProperties } from "react";
  *     left-aligned with the chip grid
  *   - a 2-column grid of white pill chips + the "dedicated learners." note
  *
+ * TOP SPACING: this section's top padding is the ONLY knob for the gap above the
+ * heading — the course section's bottom padding already supplies its own half,
+ * and adding to both doubles the whitespace (see "Section spacing is cumulative"
+ * in the client-site-builds skill). It started at the mockup's own 33px at 1920
+ * (the template's cards→heading ink gap ≈264px); Boss then asked for more room
+ * above "DATE, TIME & OTHER DETAILS" (Dec 2026: 'এই দুই সেকশনের মাঝে আরেকটু
+ * স্পেস হওয়া দরকার, বিশেষ করে DATE, TIME & OTHER DETAILS এই সেকশনের উপরে'), so
+ * it is now clamp(72px, 5.73vw, 110px) — +77px at 1920, +57px at 1440, 72px
+ * floor on phones.
+ *
  * Icons come from /public/icons (all black line art, placed in gold circles).
  * "09 to 11 PM" uses icons/alarm.png — the icon set has no plain clock, and the
  * mockup itself draws an alarm clock, so no custom SVG was needed.
@@ -37,7 +47,7 @@ export default function DetailsSection() {
     <section
       id="details"
       aria-labelledby="details-heading"
-      className="relative bg-black pt-[clamp(24px,1.72vw,33px)] pb-[clamp(80px,11.2vw,215px)]"
+      className="relative bg-black pt-[clamp(72px,5.73vw,110px)] pb-[clamp(80px,11.2vw,215px)]"
     >
       <div className="mx-auto w-full max-w-[1440px] px-5">
         {/* Script + gold heading — above the panel, aligned with the chip grid */}
