@@ -183,7 +183,7 @@ export default function ReviewsCarousel() {
       >
         <span
           className="absolute top-0 left-0 h-[2px] bg-gold"
-          style={{ right: "calc(50% - (var(--notch-w) / 2) + var(--notch))" }}
+          style={{ right: "calc(50% + (var(--notch-w) / 2) - var(--notch))" }}
         />
         <span
           className="absolute top-0 right-0 h-[2px] bg-gold"
