@@ -60,14 +60,21 @@ export default function ReviewsCarousel() {
       if (!row || !block) return;
       const tab = row.querySelectorAll<HTMLElement>('[role="tab"]')[active];
       if (!tab) return;
-      const b = block.getBoundingClientRect();
-      const t = tab.getBoundingClientRect();
-      setNotch(t.left + t.width / 2 - (b.left + b.width / 2));
+      // Layout offsets, NOT getBoundingClientRect(): the block is scaled (0.985)
+      // while the scroll reveal plays, so a rect measured then lands ~1.5% short
+      // of the avatar and is never re-measured once the transform clears — the
+      // pointer sat visibly off until the first click. offsetLeft/offsetWidth
+      // ignore transforms, and a tab's offsetParent is the block (it is
+      // `relative`), so the numbers are directly comparable.
+      setNotch(tab.offsetLeft + tab.offsetWidth / 2 - block.clientWidth / 2);
     };
     measure();
     const observer = new ResizeObserver(measure);
     if (blockRef.current) observer.observe(blockRef.current);
     window.addEventListener("resize", measure);
+    // Re-measure once the webfonts have settled, so the first paint cannot leave
+    // the notch behind.
+    document.fonts?.ready.then(measure).catch(() => undefined);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
@@ -204,7 +211,7 @@ export default function ReviewsCarousel() {
         role="tablist"
         aria-label="Choose a student review"
         onKeyDown={onKeyDown}
-        className="mt-[clamp(18px,1.69vw,32.5px)] flex flex-wrap justify-center gap-[clamp(10px,1.25vw,24px)]"
+        className="mt-[clamp(18px,1.69vw,32.5px)] flex flex-nowrap justify-center gap-[clamp(4px,1.25vw,24px)]"
       >
         {reviews.map((item, index) => {
           const selected = index === active;
@@ -224,7 +231,7 @@ export default function ReviewsCarousel() {
                     ? `Review ${index + 1} — content not supplied yet`
                     : `Review by ${item.name}, ${item.location}`
                 }
-                className={`grid size-[clamp(56px,4.95vw,95px)] place-items-center overflow-hidden rounded-full transition-colors duration-200 ${
+                className={`grid size-[min(clamp(56px,4.95vw,95px),12vw)] place-items-center overflow-hidden rounded-full transition-colors duration-200 ${
                   selected
                     ? "border-[clamp(2px,0.16vw,3px)] border-gold bg-[#e5e5e5]"
                     : "bg-white hover:bg-white/80"
