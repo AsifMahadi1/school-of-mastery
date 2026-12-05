@@ -2,12 +2,15 @@
 
 import { useId, useRef, useState } from "react";
 
-import AskUsForm from "@/components/AskUsForm";
-import { faqCard, faqDefaultOpen, faqTabs, FAQ_TODO_ANSWER } from "@/lib/faq";
+import { faqDefaultOpen, faqTabs, FAQ_TODO_ANSWER } from "@/lib/faq";
 
 /**
- * Section 6's interactive part — the tab pills, the accordion and the
- * "Got more questions?" card, inside the light-grey panel.
+ * Section 6's interactive part — the tab pills and the accordion inside the
+ * light-grey panel.
+ *
+ * The "Got more questions?" card used to sit in this panel's top-left slot; per
+ * Boss it is now a floating widget (components/AskUsCard.tsx), so that column is
+ * left empty exactly as the panel's own geometry provides for it.
  *
  * Layout numbers come from "Website sections./Sixth section.png" measured at
  * 1920 (the design width): panel 1623 wide with 111.5 inner padding, a 238px
@@ -213,20 +216,6 @@ export default function FaqPanel() {
           })}
         </div>
 
-        {/* "Got more questions?" card — panel's bottom-left on desktop, below the list on mobile. */}
-        <div className="mx-auto mt-[clamp(24px,2.5vw,48px)] w-full max-w-[320px] md:col-start-1 md:row-start-1 md:mx-0 md:mt-0 md:max-w-none md:w-full md:self-end">
-          <div className="rounded-[clamp(16px,1.04vw,20px)] bg-white px-[clamp(16px,1.15vw,22px)] pt-[clamp(20px,1.61vw,31px)] pb-[clamp(22px,1.72vw,33px)] text-center">
-            <p className="font-body text-[clamp(14px,0.6638vw,12.75px)] leading-[clamp(20px,0.9375vw,18px)] font-medium text-ink">
-              {faqCard.heading}
-            </p>
-            <p className="mt-[clamp(4px,0.31vw,6px)] font-body text-[clamp(14px,0.6638vw,12.75px)] leading-[clamp(20px,0.9375vw,18px)] font-light text-ink">
-              {faqCard.body}
-            </p>
-            {/* The card used to hold a WhatsApp button; Boss asked for a form here
-                instead (name + phone + question -> the sheet's Questions tab). */}
-            <AskUsForm />
-          </div>
-        </div>
       </div>
     </div>
   );

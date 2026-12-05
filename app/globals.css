@@ -485,6 +485,38 @@ button:focus-visible,
   }
 }
 
+/* -------------------------------------------------------------------------
+ * Floating "Got more questions?" card (components/AskUsCard.tsx).
+ *
+ * Pinned to the left edge, opposite the call/WhatsApp pair, with a slow
+ * up-and-down float so it reads as hovering. The float pauses while the form
+ * is open — nothing should move under the visitor's fingers — and is switched
+ * off entirely under prefers-reduced-motion.
+ * ---------------------------------------------------------------------- */
+@keyframes ask-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(clamp(-10px, -0.63vw, -8px));
+  }
+}
+
+.ask-float {
+  animation: ask-bob 5.2s ease-in-out infinite;
+}
+
+.ask-float[data-open="true"] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-float {
+    animation: none;
+  }
+}
+
 @media (min-width: 768px) {
   .faq-cols {
     display: grid;

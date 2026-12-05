@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { askFields, questionSchema } from "@/lib/question";
 
 /**
- * "Ask Us" — the question form that lives in the FAQ panel's white card.
+ * "Ask Us" — the question form inside the floating "Got more questions?" card
+ * (components/AskUsCard.tsx), revealed when the visitor clicks "Ask Us".
  *
  * Boss (Dec 2026): 'ask us নামের একটা div আছে, এখানে নাম এবং ফোন নম্বর দিয়ে যে
  * কেউ যেকোনো কিছু জিজ্ঞাসা করতে পারবে, প্রশ্নগুলো যেন শিটের মধ্যে পাওয়া যায়.'
@@ -32,13 +33,25 @@ const fieldText = "font-body text-[clamp(14px,0.6638vw,12.75px)] leading-[clamp(
 const fieldBox =
   "w-full rounded-[clamp(10px,0.62vw,12px)] border border-[#dcdcdc] bg-white px-[clamp(10px,0.78vw,15px)] py-[clamp(8px,0.52vw,10px)] text-left text-ink outline-none placeholder:text-[#b9b9b9] focus-visible:border-gold-deep focus-visible:ring-2 focus-visible:ring-gold-deep/40";
 
-export default function AskUsForm() {
+export default function AskUsForm({ open }: { open: boolean }) {
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
+
+  // A fresh form each time the card is opened (the confirmation of the previous
+  // question must not greet the next visitor).
+  useEffect(() => {
+    if (open) return;
+    setValues(EMPTY);
+    setErrors({});
+    setFormError(null);
+    setDone(false);
+  }, [open]);
+
+  if (!open) return null;
 
   function update(key: keyof Values, value: string) {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -113,6 +126,7 @@ export default function AskUsForm() {
 
   return (
     <form
+      id="ask-us-form"
       ref={formRef}
       onSubmit={onSubmit}
       noValidate
@@ -198,7 +212,7 @@ export default function AskUsForm() {
             Sending…
           </>
         ) : (
-          "Ask Us"
+          "Send"
         )}
       </button>
     </form>

@@ -1,4 +1,5 @@
 import Navbar from "@/components/Navbar";
+import AskUsCard from "@/components/AskUsCard";
 import FloatingContact from "@/components/FloatingContact";
 import ScrollReveal from "@/components/ScrollReveal";
 import Hero from "@/components/Hero";
@@ -17,6 +18,8 @@ export default function Home() {
     <>
       <Navbar />
       <FloatingContact />
+      {/* "Got more questions?" — floats on the left, opposite the contact pair. */}
+      <AskUsCard />
       <ScrollReveal />
       <main>
         <Hero />
