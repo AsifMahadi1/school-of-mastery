@@ -36,15 +36,16 @@ export const siteConfig = {
 
   /**
    * Navbar anchors — ids must exist as section ids on the page.
-   * Boss (Dec 2026): the navbar must follow the PAGE's order, so About sits
-   * after FAQs — the page's own section order is the design one
-   * (… Enroll → FAQ → Reviews → About → footer).
+   * Boss (Dec 2026): the navbar must follow the PAGE's order exactly, and the
+   * page keeps the design's own section order
+   * (… Enroll → FAQ → Reviews → About → footer), so the bar reads
+   * Welcome, Course, FAQs, Reviews, About.
    */
   navLinks: [
     { label: "Welcome", href: "#welcome" },
     { label: "Course", href: "#course" },
-    { label: "Reviews", href: "#reviews" },
     { label: "FAQs", href: "#faq" },
+    { label: "Reviews", href: "#reviews" },
     { label: "About", href: "#about" },
   ] as NavLink[],
 
