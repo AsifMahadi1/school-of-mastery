@@ -29,7 +29,12 @@ export default function EnrollSection() {
             LEVEL UP ENGLISH COURSE
           </h2>
 
-          <div data-reveal className="mt-[clamp(30px,4.19vw,80px)] [--reveal-delay:120ms]">
+          {/* Heading → form gap: this single wrapper margin is the only knob.
+              It started at 80px @1920 (the mockup's own gap, ~91px ink-to-ink);
+              Boss asked for less (Dec 2026: 'ENROLL NOW IN LEVEL UP ENGLISH
+              COURSE এই সেকশন ও ফর্মের মাঝের জায়গা আরেকটু কমাতে হবে'), so it is
+              now clamp(22px, 2.92vw, 56px) — gap ≈67px @1920, ≈50px @1440. */}
+          <div data-reveal className="mt-[clamp(22px,2.92vw,56px)] [--reveal-delay:120ms]">
             <EnrollForm />
           </div>
         </div>
