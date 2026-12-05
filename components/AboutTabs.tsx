@@ -53,7 +53,7 @@ export default function AboutTabs() {
               aria-controls={`about-panel-${item.id}`}
               tabIndex={active ? 0 : -1}
               onClick={() => setSelected(index)}
-              className={`h-[clamp(34px,2.19vw,42px)] shrink-0 grow basis-[clamp(96px,6.6vw,130px)] rounded-full px-[clamp(14px,1.04vw,20px)] font-body text-[clamp(13px,1.15vw,22px)] leading-none font-normal transition-colors duration-200 ${
+              className={`h-[clamp(34px,2.19vw,42px)] shrink-0 grow basis-[clamp(96px,6.6vw,130px)] rounded-full px-[clamp(14px,1.04vw,20px)] font-body text-[clamp(13px,0.8625vw,16.5px)] leading-none font-normal transition-colors duration-200 ${
                 active ? "bg-ink text-white" : "bg-white text-ink hover:bg-white/80"
               }`}
             >
@@ -88,7 +88,7 @@ export default function AboutTabs() {
             {item.paragraphs.map((paragraph, i) => (
               <p
                 key={i}
-                className={`font-body text-[clamp(16px,1.3vw,25px)] leading-[clamp(20px,1.5625vw,30px)] font-light text-ink ${
+                className={`font-body text-[clamp(16px,0.975vw,18.75px)] leading-[clamp(20px,1.1719vw,22.5px)] font-light text-ink ${
                   pending ? "italic opacity-70" : ""
                 }`}
               >

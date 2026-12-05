@@ -47,14 +47,14 @@ const INITIAL_VALUES: Values = {
 };
 
 const inputClass =
-  "h-[clamp(44px,3.07vw,59px)] w-full rounded-full bg-white px-[clamp(14px,2.03vw,39px)] font-body text-[clamp(15px,1.25vw,24px)] leading-none text-[#1c1c1c] outline-none placeholder:text-[#cfcfcf] focus-visible:ring-2 focus-visible:ring-gold-deep/70";
+  "h-[clamp(44px,3.07vw,59px)] w-full rounded-full bg-white px-[clamp(14px,2.03vw,39px)] font-body text-[clamp(15px,0.9375vw,18px)] leading-none text-[#1c1c1c] outline-none placeholder:text-[#cfcfcf] focus-visible:ring-2 focus-visible:ring-gold-deep/70";
 
 const labelClass =
-  "mb-[clamp(4px,0.94vw,18px)] pl-[clamp(6px,1.25vw,24px)] font-body text-[clamp(14px,1.2vw,23px)] leading-none text-[#3b3b3b]";
+  "mb-[clamp(4px,0.94vw,18px)] pl-[clamp(6px,1.25vw,24px)] font-body text-[clamp(14px,0.9vw,17.25px)] leading-none text-[#3b3b3b]";
 
-const errorClass = "mt-1.5 pl-[clamp(6px,1.25vw,24px)] font-body text-[clamp(12px,0.73vw,14px)] text-[#ec1c24]";
+const errorClass = "mt-1.5 pl-[clamp(6px,1.25vw,24px)] font-body text-[clamp(12px,0.5475vw,10.5px)] text-[#ec1c24]";
 
-const noteClass = "mt-1.5 pl-[clamp(6px,1.25vw,24px)] font-body text-[clamp(12px,0.83vw,16px)] leading-[1.4]";
+const noteClass = "mt-1.5 pl-[clamp(6px,1.25vw,24px)] font-body text-[clamp(12px,0.6225vw,12px)] leading-[1.4]";
 
 function UploadGlyph() {
   return (
@@ -360,7 +360,7 @@ export default function EnrollForm() {
           <h3 className="mt-[clamp(14px,1.35vw,26px)] font-display course-display text-[#1c1c1c] uppercase">
             Enrollment received
           </h3>
-          <p className="mt-[clamp(10px,1.04vw,20px)] max-w-[520px] font-body text-[clamp(14px,1.04vw,20px)] leading-[1.5] text-[#3b3b3b]">
+          <p className="mt-[clamp(10px,1.04vw,20px)] max-w-[520px] font-body text-[clamp(14px,0.78vw,15px)] leading-[1.5] text-[#3b3b3b]">
             Thanks! We&apos;ll review your info and add you to the community soon. 🎉 All our classes run on{" "}
             <a
               href={DISCORD_URL}
@@ -495,7 +495,7 @@ export default function EnrollForm() {
                   className="sr-only"
                   onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
                 />
-                <span className="truncate font-body text-[clamp(15px,1.25vw,24px)] leading-none text-[#1c1c1c]">
+                <span className="truncate font-body text-[clamp(15px,0.9375vw,18px)] leading-none text-[#1c1c1c]">
                   {file ? file.name : "Upload Image"}
                 </span>
                 {preview ? (
@@ -520,22 +520,22 @@ export default function EnrollForm() {
           {/* Fee + payment info */}
           <div className="mt-[clamp(0px,1.4vw,27px)] grid gap-y-[clamp(16px,1.72vw,33px)] md:grid-cols-2 md:gap-x-[clamp(12px,1.3vw,25px)]">
             <div className="pl-[clamp(0px,2.03vw,39px)]">
-              <p className="font-body text-[clamp(13px,0.94vw,18px)] leading-none text-[#3b3b3b]">
+              <p className="font-body text-[clamp(13px,0.705vw,13.5px)] leading-none text-[#3b3b3b]">
                 Course Fee:{" "}
                 <span className="text-[#ec1c24] line-through">5,000/month</span>
               </p>
-              <p className="mt-[clamp(4px,0.55vw,10px)] font-body text-[clamp(18px,1.41vw,27px)] leading-none font-medium text-[#1c1c1c]">
+              <p className="mt-[clamp(4px,0.55vw,10px)] font-body text-[clamp(18px,1.0575vw,20.25px)] leading-none font-medium text-[#1c1c1c]">
                 BDT 2,900/month
               </p>
             </div>
             <div className="pl-[clamp(0px,2.03vw,39px)]">
-              <p className="font-body text-[clamp(13px,0.94vw,18px)] leading-none text-[#3b3b3b]">
+              <p className="font-body text-[clamp(13px,0.705vw,13.5px)] leading-none text-[#3b3b3b]">
                 Personal <span className="text-[#e2136e]">bKash</span>
                 <span className="text-[#3b3b3b]">/</span>
                 <span className="text-[#ec1c24]">Nagad</span>
               </p>
               <p className="mt-[clamp(4px,0.55vw,10px)] flex items-center gap-[clamp(8px,0.78vw,15px)]">
-                <span className="font-body text-[clamp(18px,1.41vw,27px)] leading-none font-medium text-[#1c1c1c]">
+                <span className="font-body text-[clamp(18px,1.0575vw,20.25px)] leading-none font-medium text-[#1c1c1c]">
                   {siteConfig.paymentNumber}
                 </span>
                 <span className="relative">
@@ -550,7 +550,7 @@ export default function EnrollForm() {
                   {copied ? (
                     <span
                       role="status"
-                      className="absolute bottom-[130%] left-1/2 -translate-x-1/2 rounded-full bg-[#1c1c1c] px-2.5 py-1 font-body text-[12px] leading-none whitespace-nowrap text-white"
+                      className="absolute bottom-[130%] left-1/2 -translate-x-1/2 rounded-full bg-[#1c1c1c] px-2.5 py-1 font-body text-[9px] leading-none whitespace-nowrap text-white"
                     >
                       Copied!
                     </span>
@@ -561,7 +561,7 @@ export default function EnrollForm() {
           </div>
 
           {formError ? (
-            <p role="alert" className="font-body text-[clamp(13px,0.83vw,16px)] text-[#ec1c24]">
+            <p role="alert" className="font-body text-[clamp(13px,0.6225vw,12px)] text-[#ec1c24]">
               {formError}
             </p>
           ) : null}
@@ -569,7 +569,7 @@ export default function EnrollForm() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-[clamp(18px,2.29vw,44px)] flex h-[clamp(48px,3.07vw,59px)] w-full items-center justify-center gap-2.5 rounded-full bg-gold font-body text-[clamp(16px,1.35vw,26px)] leading-none font-semibold text-[#1c1c1c] transition-colors duration-200 hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-70"
+            className="mt-[clamp(18px,2.29vw,44px)] flex h-[clamp(48px,3.07vw,59px)] w-full items-center justify-center gap-2.5 rounded-full bg-gold font-body text-[clamp(16px,1.0125vw,19.5px)] leading-none font-semibold text-[#1c1c1c] transition-colors duration-200 hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-70"
           >
             {submitting ? (
               <>
@@ -586,7 +586,7 @@ export default function EnrollForm() {
         </form>
       )}
 
-      <p className="mx-auto mt-[clamp(16px,1.3vw,25px)] max-w-[clamp(320px,26vw,500px)] text-center font-body text-[clamp(13px,0.83vw,16px)] leading-[1.55] text-[#908d93]">
+      <p className="mx-auto mt-[clamp(16px,1.3vw,25px)] max-w-[clamp(320px,26vw,500px)] text-center font-body text-[clamp(13px,0.6225vw,12px)] leading-[1.55] text-[#908d93]">
         We&apos;ll review your info and add you to the community. 🎉 All our classes are held on{" "}
         <a
           href={DISCORD_URL}

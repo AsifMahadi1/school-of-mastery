@@ -28,7 +28,7 @@ export default function EnrollSection() {
           <h2 id="enroll-heading" data-reveal className="font-display course-display text-gold uppercase">
             <span
               aria-hidden="true"
-              className="-ml-[clamp(0px,4.06vw,78px)] block font-script text-[clamp(34px,3.39vw,65px)] leading-[1.1] text-white normal-case"
+              className="-ml-[clamp(0px,4.06vw,78px)] block font-script text-[clamp(34px,2.5425vw,48.75px)] leading-[1.1] text-white normal-case"
             >
               Ready to
             </span>

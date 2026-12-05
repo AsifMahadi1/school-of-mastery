@@ -105,14 +105,14 @@ export default function DetailsSection() {
                     className="h-[62%] w-[62%] object-contain"
                   />
                 </span>
-                <span className="font-body text-[clamp(16px,1.25vw,24px)] leading-none font-normal text-[#1c1c1c]">
+                <span className="font-body text-[clamp(16px,0.9375vw,18px)] leading-none font-normal text-[#1c1c1c]">
                   {item.label}
                 </span>
               </li>
             ))}
 
             <li className="flex items-center">
-              <p className="font-body text-[clamp(13.5px,0.83vw,16px)] leading-[1.35] text-[#333333]">
+              <p className="font-body text-[clamp(13.5px,0.6225vw,12px)] leading-[1.35] text-[#333333]">
                 One month isn&apos;t enough to master English. This course will
                 continue for three months—only for{" "}
                 <mark className="box-decoration-clone bg-gold px-[0.2em] text-[#1c1c1c]">

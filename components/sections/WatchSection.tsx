@@ -185,7 +185,7 @@ export default function WatchSection() {
 
                   {/* Label — steps back to a small caption while the row expands */}
                   <span
-                    className={`order-2 flex-1 overflow-hidden font-body text-[clamp(20px,2.19vw,42px)] leading-none text-white duration-[1000ms] motion-reduce:transition-none ${EASE} md:whitespace-nowrap md:text-ellipsis md:transition-[flex-grow,flex-basis,font-size,color,opacity] md:group-hover:shrink-0 md:group-hover:grow-0 md:group-hover:basis-[clamp(200px,11.5vw,220px)] md:group-hover:text-[clamp(17px,1.15vw,22px)] md:group-hover:opacity-0`}
+                    className={`order-2 flex-1 overflow-hidden font-body text-[clamp(20px,1.6425vw,31.5px)] leading-none text-white duration-[1000ms] motion-reduce:transition-none ${EASE} md:whitespace-nowrap md:text-ellipsis md:transition-[flex-grow,flex-basis,font-size,color,opacity] md:group-hover:shrink-0 md:group-hover:grow-0 md:group-hover:basis-[clamp(200px,11.5vw,220px)] md:group-hover:text-[clamp(17px,0.8625vw,16.5px)] md:group-hover:opacity-0`}
                   >
                     {row.label}
                   </span>
@@ -232,11 +232,11 @@ export default function WatchSection() {
                     >
                       <span
                         aria-hidden="true"
-                        className="block font-body text-[clamp(12px,0.73vw,14px)] tracking-[0.16em] text-gold/80 uppercase"
+                        className="block font-body text-[clamp(12px,0.5475vw,10.5px)] tracking-[0.16em] text-gold/80 uppercase"
                       >
                         {row.label}
                       </span>
-                      <span className="mt-[clamp(6px,0.63vw,12px)] block font-body text-[clamp(13px,0.83vw,16px)] leading-snug text-white/60">
+                      <span className="mt-[clamp(6px,0.63vw,12px)] block font-body text-[clamp(13px,0.6225vw,12px)] leading-snug text-white/60">
                         {row.videos.length} videos
                       </span>
                       {target ? (
@@ -244,7 +244,7 @@ export default function WatchSection() {
                           href={target}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-[clamp(12px,1.25vw,24px)] inline-flex h-[clamp(34px,2.4vw,46px)] items-center justify-center rounded-full bg-gold px-[clamp(16px,1.88vw,36px)] font-body text-[clamp(13px,1.04vw,20px)] font-medium text-charcoal transition-colors hover:bg-gold-deep"
+                          className="mt-[clamp(12px,1.25vw,24px)] inline-flex h-[clamp(34px,2.4vw,46px)] items-center justify-center rounded-full bg-gold px-[clamp(16px,1.88vw,36px)] font-body text-[clamp(13px,0.78vw,15px)] font-medium text-charcoal transition-colors hover:bg-gold-deep"
                         >
                           {CTA_LABEL}
                         </a>
@@ -253,7 +253,7 @@ export default function WatchSection() {
                           type="button"
                           aria-disabled="true"
                           title="The client's YouTube links are not in yet — this becomes a real link when they are."
-                          className="mt-[clamp(12px,1.25vw,24px)] inline-flex h-[clamp(34px,2.4vw,46px)] cursor-default items-center justify-center rounded-full bg-gold px-[clamp(16px,1.88vw,36px)] font-body text-[clamp(13px,1.04vw,20px)] font-medium text-charcoal opacity-90"
+                          className="mt-[clamp(12px,1.25vw,24px)] inline-flex h-[clamp(34px,2.4vw,46px)] cursor-default items-center justify-center rounded-full bg-gold px-[clamp(16px,1.88vw,36px)] font-body text-[clamp(13px,0.78vw,15px)] font-medium text-charcoal opacity-90"
                         >
                           {CTA_LABEL}
                         </button>

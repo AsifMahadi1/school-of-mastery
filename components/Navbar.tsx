@@ -145,7 +145,7 @@ export default function Navbar() {
                     }}
                     href={link.href}
                     aria-current={isActive ? "true" : undefined}
-                    className={`relative inline-flex h-[clamp(30px,2.2vw,42px)] items-center rounded-full px-[clamp(12px,0.95vw,18px)] text-[clamp(14px,1.355vw,26px)] leading-none transition-colors duration-300 ${
+                    className={`relative inline-flex h-[clamp(30px,2.2vw,42px)] items-center rounded-full px-[clamp(12px,0.95vw,18px)] text-[clamp(14px,1.0162vw,19.5px)] leading-none transition-colors duration-300 ${
                       isActive
                         ? "font-medium text-charcoal"
                         : "font-normal text-white/70 hover:text-white"
@@ -163,7 +163,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2 justify-self-end">
           <a
             href={siteConfig.enrollHref}
-            className="font-body inline-flex h-[clamp(34px,2.5vw,48px)] items-center justify-center rounded-full bg-gold px-[clamp(14px,2.27vw,44px)] text-[clamp(13px,1.15vw,22px)] font-medium text-charcoal transition-colors hover:bg-gold-deep"
+            className="font-body inline-flex h-[clamp(34px,2.5vw,48px)] items-center justify-center rounded-full bg-gold px-[clamp(14px,2.27vw,44px)] text-[clamp(13px,0.8625vw,16.5px)] font-medium text-charcoal transition-colors hover:bg-gold-deep"
           >
             Enroll Now
           </a>

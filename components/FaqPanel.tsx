@@ -63,7 +63,7 @@ function AccordionRow({ id, question, answer, open, onToggle }: RowProps) {
           aria-expanded={open}
           aria-controls={answerId}
           onClick={onToggle}
-          className="flex w-full items-center text-left font-body text-[clamp(17px,1.35vw,26px)] leading-[clamp(24px,1.875vw,36px)] font-normal text-ink"
+          className="flex w-full items-center text-left font-body text-[clamp(17px,1.0125vw,19.5px)] leading-[clamp(24px,1.4062vw,27px)] font-normal text-ink"
         >
           <span>{question}</span>
         </button>
@@ -87,7 +87,7 @@ function AccordionRow({ id, question, answer, open, onToggle }: RowProps) {
       >
         <div className="overflow-hidden">
           <p
-            className={`mt-[clamp(12px,1.22vw,23.5px)] max-w-[clamp(280px,40.6vw,780px)] pb-[clamp(0px,0.29vw,5.5px)] font-body text-[clamp(16px,1.3vw,25px)] leading-[clamp(20px,1.5625vw,30px)] font-light text-ink ${
+            className={`mt-[clamp(12px,1.22vw,23.5px)] max-w-[clamp(280px,40.6vw,780px)] pb-[clamp(0px,0.29vw,5.5px)] font-body text-[clamp(16px,0.975vw,18.75px)] leading-[clamp(20px,1.1719vw,22.5px)] font-light text-ink ${
               missing ? "italic opacity-70" : ""
             }`}
           >
@@ -158,7 +158,7 @@ export default function FaqPanel() {
                   aria-controls={`${uid}-panel-${item.id}`}
                   tabIndex={active ? 0 : -1}
                   onClick={() => setSelected(index)}
-                  className={`inline-flex h-[clamp(34px,2.34vw,45px)] w-[clamp(110px,11.15vw,214px)] items-center justify-center rounded-full px-[clamp(8px,1.04vw,20px)] font-body text-[clamp(15px,1.35vw,26px)] leading-none transition-colors duration-200 ${
+                  className={`inline-flex h-[clamp(34px,2.34vw,45px)] w-[clamp(110px,11.15vw,214px)] items-center justify-center rounded-full px-[clamp(8px,1.04vw,20px)] font-body text-[clamp(15px,1.0125vw,19.5px)] leading-none transition-colors duration-200 ${
                     active ? "bg-ink text-white" : "bg-white text-ink hover:bg-white/85"
                   }`}
                 >
@@ -215,17 +215,17 @@ export default function FaqPanel() {
         {/* "Got more questions?" card — panel's bottom-left on desktop, below the list on mobile. */}
         <div className="mx-auto mt-[clamp(24px,2.5vw,48px)] w-full max-w-[320px] md:col-start-1 md:row-start-1 md:mx-0 md:mt-0 md:max-w-none md:w-full md:self-end">
           <div className="rounded-[clamp(16px,1.04vw,20px)] bg-white px-[clamp(16px,1.15vw,22px)] pt-[clamp(20px,1.61vw,31px)] pb-[clamp(22px,1.72vw,33px)] text-center">
-            <p className="font-body text-[clamp(14px,0.885vw,17px)] leading-[clamp(20px,1.25vw,24px)] font-medium text-ink">
+            <p className="font-body text-[clamp(14px,0.6638vw,12.75px)] leading-[clamp(20px,0.9375vw,18px)] font-medium text-ink">
               {faqCard.heading}
             </p>
-            <p className="mt-[clamp(4px,0.31vw,6px)] font-body text-[clamp(14px,0.885vw,17px)] leading-[clamp(20px,1.25vw,24px)] font-light text-ink">
+            <p className="mt-[clamp(4px,0.31vw,6px)] font-body text-[clamp(14px,0.6638vw,12.75px)] leading-[clamp(20px,0.9375vw,18px)] font-light text-ink">
               {faqCard.body}
             </p>
             <a
               href={faqCard.cta.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-[clamp(14px,1.2vw,23px)] flex h-[clamp(30px,1.82vw,35px)] w-full items-center justify-center rounded-full bg-gold font-body text-[clamp(15px,1.25vw,24px)] leading-none font-semibold text-ink transition-colors duration-200 hover:bg-gold-deep"
+              className="mt-[clamp(14px,1.2vw,23px)] flex h-[clamp(30px,1.82vw,35px)] w-full items-center justify-center rounded-full bg-gold font-body text-[clamp(15px,0.9375vw,18px)] leading-none font-semibold text-ink transition-colors duration-200 hover:bg-gold-deep"
             >
               {faqCard.cta.label}
             </a>

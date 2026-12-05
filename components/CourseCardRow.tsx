@@ -166,7 +166,7 @@ export default function CourseCardRow() {
               <div className="flex items-center justify-between gap-3">
                 <span className="grid size-[clamp(39px,2.45vw,47px)] shrink-0 place-items-center rounded-full bg-gold">
                   {card.glyph ? (
-                    <span className="font-body text-[clamp(20px,1.25vw,24px)] leading-none font-medium text-charcoal">
+                    <span className="font-body text-[clamp(20px,0.9375vw,18px)] leading-none font-medium text-charcoal">
                       {card.glyph}
                     </span>
                   ) : (
@@ -179,16 +179,16 @@ export default function CourseCardRow() {
                     />
                   )}
                 </span>
-                <span className="font-body text-[clamp(11px,0.78vw,15px)] leading-none font-normal text-[#c7c7c7]">
+                <span className="font-body text-[clamp(11px,0.585vw,11.25px)] leading-none font-normal text-[#c7c7c7]">
                   {card.number}
                 </span>
               </div>
 
               <div>
-                <h3 className="font-body text-[clamp(21px,1.6vw,31px)] leading-[1.15] font-bold text-charcoal">
+                <h3 className="font-body text-[clamp(21px,1.2vw,23.25px)] leading-[1.15] font-bold text-charcoal">
                   {card.title}
                 </h3>
-                <p className="mt-[clamp(8px,0.62vw,12px)] font-body text-[clamp(15px,1.04vw,20px)] leading-[1.45] font-light text-[#4a4a4a]">
+                <p className="mt-[clamp(8px,0.62vw,12px)] font-body text-[clamp(15px,0.78vw,15px)] leading-[1.45] font-light text-[#4a4a4a]">
                   {card.description}
                 </p>
               </div>

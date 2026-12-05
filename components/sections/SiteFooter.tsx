@@ -41,9 +41,9 @@ function ListLink({ href, label, className }: { href: string; label: string; cla
 
 export default function SiteFooter() {
   const linkClass =
-    "font-body text-[clamp(15px,1.04vw,20px)] leading-[clamp(24px,1.82vw,35px)] font-normal text-ink";
+    "font-body text-[clamp(15px,0.78vw,15px)] leading-[clamp(24px,1.365vw,26.25px)] font-normal text-ink";
   const headingClass =
-    "font-body text-[clamp(22px,1.77vw,34px)] leading-[clamp(28px,2.19vw,42px)] font-normal text-ink";
+    "font-body text-[clamp(22px,1.3275vw,25.5px)] leading-[clamp(28px,1.6425vw,31.5px)] font-normal text-ink";
 
   return (
     <footer
@@ -64,7 +64,7 @@ export default function SiteFooter() {
               {footerService.heading}
             </h2>
 
-            <p className="mt-[clamp(14px,1.35vw,26px)] max-w-[clamp(280px,20.3vw,390px)] font-body text-[clamp(15px,1.12vw,21.5px)] leading-[clamp(20px,1.46vw,28px)] font-light">
+            <p className="mt-[clamp(14px,1.35vw,26px)] max-w-[clamp(280px,20.3vw,390px)] font-body text-[clamp(15px,0.84vw,16.125px)] leading-[clamp(20px,1.095vw,21px)] font-light">
               {footerService.body}
             </p>
 
@@ -74,14 +74,14 @@ export default function SiteFooter() {
                   href={footerService.ctaHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-[clamp(30px,1.93vw,37px)] min-w-[clamp(120px,8.6vw,165px)] items-center justify-center rounded-full bg-gold px-[clamp(14px,1.04vw,20px)] font-body text-[clamp(15px,1.04vw,20px)] leading-none font-medium text-ink transition-colors duration-200 hover:bg-gold-deep"
+                  className="inline-flex h-[clamp(30px,1.93vw,37px)] min-w-[clamp(120px,8.6vw,165px)] items-center justify-center rounded-full bg-gold px-[clamp(14px,1.04vw,20px)] font-body text-[clamp(15px,0.78vw,15px)] leading-none font-medium text-ink transition-colors duration-200 hover:bg-gold-deep"
                 >
                   {footerService.ctaLabel}
                 </a>
               ) : (
                 <span
                   title="TODO(client): Discord invite link not supplied yet"
-                  className="inline-flex h-[clamp(30px,1.93vw,37px)] min-w-[clamp(120px,8.6vw,165px)] items-center justify-center rounded-full bg-gold px-[clamp(14px,1.04vw,20px)] font-body text-[clamp(15px,1.04vw,20px)] leading-none font-medium text-ink"
+                  className="inline-flex h-[clamp(30px,1.93vw,37px)] min-w-[clamp(120px,8.6vw,165px)] items-center justify-center rounded-full bg-gold px-[clamp(14px,1.04vw,20px)] font-body text-[clamp(15px,0.78vw,15px)] leading-none font-medium text-ink"
                 >
                   {footerService.ctaLabel}
                 </span>
@@ -158,7 +158,7 @@ export default function SiteFooter() {
 
         <hr className="mt-[clamp(24px,2.29vw,44px)] border-t-2 border-[#a9a9a9]" />
 
-        <p className="mt-[clamp(8px,0.68vw,13px)] text-center font-body text-[clamp(14px,1.11vw,21.25px)] leading-[clamp(20px,1.46vw,28px)] font-light">
+        <p className="mt-[clamp(8px,0.68vw,13px)] text-center font-body text-[clamp(14px,0.8325vw,15.9375px)] leading-[clamp(20px,1.095vw,21px)] font-light">
           {footerCopyright}
         </p>
       </div>

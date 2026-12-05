@@ -153,21 +153,21 @@ export default function ReviewsCarousel() {
         key={active}
       >
         <p
-          className={`font-body text-[clamp(16px,1.484vw,28.5px)] leading-[clamp(22px,1.6927vw,32.5px)] font-light text-white ${
+          className={`font-body text-[clamp(16px,1.113vw,21.375px)] leading-[clamp(22px,1.2695vw,24.375px)] font-light text-white ${
             pendingReview ? "italic text-white/70" : ""
           }`}
         >
           “{review.quote}”
         </p>
         <p
-          className={`mt-[clamp(16px,1.645vw,31.6px)] font-body text-[clamp(15px,1.458vw,28px)] leading-[clamp(20px,1.77vw,34px)] font-medium text-white ${
+          className={`mt-[clamp(16px,1.645vw,31.6px)] font-body text-[clamp(15px,1.0935vw,21px)] leading-[clamp(20px,1.3275vw,25.5px)] font-medium text-white ${
             pendingReview ? "italic font-normal text-white/70" : ""
           }`}
         >
           {review.name}
         </p>
         <p
-          className={`font-body text-[clamp(14px,1.432vw,27.5px)] leading-[clamp(19px,1.72vw,33px)] font-light text-white ${
+          className={`font-body text-[clamp(14px,1.074vw,20.625px)] leading-[clamp(19px,1.29vw,24.75px)] font-light text-white ${
             pendingReview ? "italic text-white/70" : ""
           }`}
         >

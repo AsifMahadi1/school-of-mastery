@@ -163,20 +163,20 @@ button:focus-visible,
  * (1920px → heading 77px, kicker 66px, i.e. 4.01vw / 3.44vw).
  */
 .hero-display {
-  font-size: clamp(24px, calc(2.7vw + 16.8px), 52px);
+  font-size: clamp(24px, calc(2.025vw + 12.6px), 39px);
 }
 
 .hero-kicker {
-  font-size: clamp(20px, calc(2.88vw + 10.8px), 48px);
+  font-size: clamp(20px, calc(2.16vw + 8.1px), 36px);
 }
 
 @media (min-width: 1280px) {
   .hero-display {
-    font-size: clamp(51px, 4.01vw, 77px);
+    font-size: clamp(38.25px, 3.0075vw, 57.75px);
   }
 
   .hero-kicker {
-    font-size: clamp(44px, 3.44vw, 66px);
+    font-size: clamp(33px, 2.58vw, 49.5px);
   }
 }
 
@@ -213,12 +213,12 @@ button:focus-visible,
  * content edge exactly like the mockup.
  */
 .course-display {
-  font-size: clamp(24px, 1.72vw, 33px);
+  font-size: clamp(24px, 1.29vw, 24.75px);
   line-height: 1.24;
 }
 
 .course-script {
-  font-size: clamp(40px, 4vw, 77px);
+  font-size: clamp(40px, 3vw, 57.75px);
   line-height: 0.72;
   margin-left: clamp(-48px, -2.5vw, 0px);
 }
@@ -414,8 +414,8 @@ button:focus-visible,
  * widths (FAQ 389/651, reviews 358/766 at 1920) need 0.02em of tracking: the font
  * alone renders 385/640. */
 .section-display {
-  font-size: clamp(24px, 1.72vw, 33px);
-  line-height: clamp(30px, 2.083vw, 40px);
+  font-size: clamp(24px, 1.29vw, 24.75px);
+  line-height: clamp(30px, 1.5623vw, 30px);
   letter-spacing: 0.02em;
 }
 
@@ -424,7 +424,7 @@ button:focus-visible,
  * left edge so its swash crosses the gold heading's top-left corner — the
  * mockups' ink overlap is 9px (FAQ) / 10px (reviews). */
 .section-script {
-  font-size: clamp(40px, 4.167vw, 80px);
+  font-size: clamp(40px, 3.1252vw, 60px);
   line-height: 0.72;
   margin-left: clamp(-76.2px, -3.97vw, 0px);
 }
@@ -435,14 +435,14 @@ button:focus-visible,
  * SERVICE" in BBH Bartle 30.5px black (ink 449px = the column's full width,
  * so it must not wrap). */
 .footer-script {
-  font-size: clamp(30px, 2.55vw, 49px);
+  font-size: clamp(30px, 1.9125vw, 36.75px);
   line-height: 0.72;
   margin-left: clamp(-30px, -1.56vw, 0px);
 }
 
 .footer-display {
-  font-size: clamp(20px, 1.59vw, 30.5px);
-  line-height: clamp(30px, 2.083vw, 40px);
+  font-size: clamp(20px, 1.1925vw, 22.875px);
+  line-height: clamp(30px, 1.5623vw, 30px);
   letter-spacing: 0.02em;
 }
 
