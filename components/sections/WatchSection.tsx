@@ -49,6 +49,12 @@ import { watchRows, type WatchVideo } from "@/lib/watchRows";
  *     still "হঠাৎ করে মাঝখানে চলে আসছে এবং তারপর ধীরে ধীরে বড় হচ্ছে" — the old
  *     ease-out covered ~70% of the travel in the first 200ms. An ease-in-out ramp
  *     makes it travel as it grows, from the first frame.
+ *   - The label reserves room for the details panel by giving up its share of the
+ *     row — and that MUST be animated through flex-grow/flex-basis, never
+ *     max-width: `max-width: none -> 220px` is not interpolable, so the browser
+ *     snapped the label's box in one frame and the videos jumped 150px sideways
+ *     before settling ('এখনো হঠাৎ মাঝখানে চলে আসছে'). flex-grow (1 -> 0) and
+ *     flex-basis (0% -> clamp) both interpolate, so the row travels evenly.
  *   - The ↗ playlist arrow stays on screen and, once the row is expanded, ROTATES
  *     from its 45° up-right pose to flat →, pointing at the details panel ('জিরো
  *     ডিগ্রী অ্যাঙ্গেলের রোটেট করবে এবং ডান পাশের ডিটেইলের দিকে পয়েন্ট করা থাকবে');
@@ -97,7 +103,7 @@ function Thumbnail({
   const box = (
     <span
       data-reveal="photo"
-      className={`watch-thumb block aspect-video w-full overflow-hidden rounded-[clamp(4px,0.42vw,8px)] bg-[#4f4f4f] md:w-[clamp(120px,11.1vw,213px)] md:group-hover:w-[clamp(190px,15.6vw,300px)]`}
+      className={`watch-thumb block aspect-video w-full overflow-hidden rounded-[clamp(4px,0.42vw,8px)] bg-[#4f4f4f] md:w-[clamp(120px,11.1vw,213px)] md:group-hover:w-[clamp(190px,15.1vw,290px)]`}
     >
       {video.thumb ? (
         <Image
@@ -179,7 +185,7 @@ export default function WatchSection() {
 
                   {/* Label — steps back to a small caption while the row expands */}
                   <span
-                    className={`order-2 flex-1 overflow-hidden font-body text-[clamp(20px,2.19vw,42px)] leading-none text-white duration-[1000ms] motion-reduce:transition-none ${EASE} md:whitespace-nowrap md:text-ellipsis md:transition-[max-width,font-size,color,opacity] md:group-hover:max-w-[clamp(200px,11.5vw,220px)] md:group-hover:text-[clamp(17px,1.15vw,22px)] md:group-hover:opacity-0`}
+                    className={`order-2 flex-1 overflow-hidden font-body text-[clamp(20px,2.19vw,42px)] leading-none text-white duration-[1000ms] motion-reduce:transition-none ${EASE} md:whitespace-nowrap md:text-ellipsis md:transition-[flex-grow,flex-basis,font-size,color,opacity] md:group-hover:shrink-0 md:group-hover:grow-0 md:group-hover:basis-[clamp(200px,11.5vw,220px)] md:group-hover:text-[clamp(17px,1.15vw,22px)] md:group-hover:opacity-0`}
                   >
                     {row.label}
                   </span>
@@ -203,12 +209,12 @@ export default function WatchSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${row.label} — watch the full playlist (opens on YouTube)`}
-                      className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:duration-[1000ms] md:transition-[transform,margin,rotate] md:ease-[cubic-bezier(0.4,0,0.2,1)] md:group-hover:mr-[clamp(200px,13.5vw,260px)] md:group-hover:rotate-45"
+                      className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:duration-[1000ms] md:transition-[transform,margin,rotate] md:ease-[cubic-bezier(0.4,0,0.2,1)] md:group-hover:mr-[clamp(190px,13vw,250px)] md:group-hover:rotate-45"
                     >
                       <ArrowGlyph />
                     </a>
                   ) : (
-                    <span className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:duration-[1000ms] md:transition-[transform,margin,rotate] md:ease-[cubic-bezier(0.4,0,0.2,1)] md:group-hover:mr-[clamp(200px,13.5vw,260px)] md:group-hover:rotate-45">
+                    <span className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:duration-[1000ms] md:transition-[transform,margin,rotate] md:ease-[cubic-bezier(0.4,0,0.2,1)] md:group-hover:mr-[clamp(190px,13vw,250px)] md:group-hover:rotate-45">
                       <ArrowGlyph />
                     </span>
                   )}
