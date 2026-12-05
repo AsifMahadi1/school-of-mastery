@@ -105,9 +105,18 @@ export default function Hero() {
       }
 
       const gestures: Array<keyof WindowEventMap> = ["pointerdown", "keydown", "touchend"];
-      const unmute = () => {
-        video.muted = false;
-        void video.play().catch(() => undefined);
+      /* The first gesture unmutes the video — except when it lands on the MUTE
+       * button itself, where the control must win: clicking the speaker fired
+       * this handler (pointerdown → muted = false) AND then toggleMute (click →
+       * muted = true), netting out to no change so the first click read as dead.
+       * Any use of the speaker also disarms the gesture, so a later click
+       * elsewhere can never silently undo the user's mute choice. */
+      const unmute = (event: Event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target?.closest("[data-mute-toggle]")) {
+          video.muted = false;
+          void video.play().catch(() => undefined);
+        }
         cleanupGesture?.();
       };
       cleanupGesture = () => {
@@ -423,17 +432,25 @@ export default function Hero() {
 
           {/* Video controls — same row as the pill on desktop, below it on mobile.
               `.hero-controls` keeps them clear of the floating call/WhatsApp
-              buttons between lg and 1640px (see globals.css). */}
+              buttons between lg and 1640px (see globals.css).
+
+              MUTE STATE: the icon set ships no volume-off glyph, and the button
+              used to draw `medium-volume.png` in BOTH states, so muting changed
+              nothing on screen (Boss: 'মিউট করলে স্পিকার আইকনটা চেঞ্জ হচ্ছে না').
+              The client's own speaker art is kept — the muted state strikes the
+              SAME glyph through with a white slash rather than swapping in
+              different artwork, so nothing about the design's icon can differ. */}
           <div
             data-reveal
             className="hero-controls flex items-center gap-[clamp(10px,1.3vw,25px)] [--reveal-delay:260ms] lg:mb-[14px]"
           >
             <button
               type="button"
+              data-mute-toggle
               onClick={toggleMute}
               aria-label={muted ? "Unmute video" : "Mute video"}
               aria-pressed={!muted}
-              className="grid place-items-center text-white transition-opacity hover:opacity-80"
+              className="relative grid place-items-center text-white transition-opacity hover:opacity-80"
             >
               <Image
                 src="/icons/medium-volume.png"
@@ -442,6 +459,14 @@ export default function Hero() {
                 height={512}
                 className="h-[clamp(19px,1.19vw,23px)] w-auto brightness-0 invert"
               />
+              {/* Muted: a diagonal strike through the speaker (`inset-0 m-auto`
+                  centres it reliably inside the grid button). */}
+              {muted ? (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 m-auto h-[clamp(26px,1.72vw,33px)] w-[clamp(2px,0.185vw,3.5px)] rotate-45 rounded-full bg-white"
+                />
+              ) : null}
             </button>
 
             <button
