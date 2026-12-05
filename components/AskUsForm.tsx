@@ -28,10 +28,10 @@ type Errors = Partial<Record<keyof Values, string>>;
 
 const EMPTY: Values = { name: "", phone: "", question: "" };
 
-/** The card's own text scale (12.75px at the 1920 design width). */
-const fieldText = "font-body text-[clamp(14px,0.6638vw,12.75px)] leading-[clamp(18px,0.9375vw,17px)]";
+/** The card's own text scale, one step up so the fields do not read as cramped. */
+const fieldText = "font-body text-[clamp(14px,0.78vw,15px)] leading-[clamp(20px,1.09vw,21px)]";
 const fieldBox =
-  "w-full rounded-[clamp(10px,0.62vw,12px)] border border-[#dcdcdc] bg-white px-[clamp(10px,0.78vw,15px)] py-[clamp(8px,0.52vw,10px)] text-left text-ink outline-none placeholder:text-[#b9b9b9] focus-visible:border-gold-deep focus-visible:ring-2 focus-visible:ring-gold-deep/40";
+  "w-full rounded-[clamp(10px,0.62vw,12px)] border border-[#dcdcdc] bg-white px-[clamp(10px,0.78vw,15px)] py-[clamp(8px,0.52vw,10px)] text-left text-ink outline-none placeholder:text-[#9c9c9c] focus-visible:border-gold-deep focus-visible:ring-2 focus-visible:ring-gold-deep/40";
 
 export default function AskUsForm({ open }: { open: boolean }) {
   const [values, setValues] = useState<Values>(EMPTY);

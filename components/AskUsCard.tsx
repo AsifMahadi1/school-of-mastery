@@ -6,23 +6,25 @@ import AskUsForm from "@/components/AskUsForm";
 import { faqCard } from "@/lib/faq";
 
 /**
- * "Got more questions?" — the FAQ card, now a floating widget.
+ * "Got more questions?" — the FAQ card, back inside the FAQ panel.
  *
- * Boss (Dec 2026): 'get more questions এই বক্সটা আগে যেমন ছিল তেমনি থাকুক, কিন্তু
- * এটা সাইডে ভাসতে থাকবে এবং উপরে নিচে মুভ করার মত অ্যানিমেশন থাকবে। Ask us বাটনে
- * ক্লিক করলে নাম ফোন নাম্বার এবং প্রশ্ন করার বক্স গুলো চলে আসবে। এবং send বাটন থাকবে।'
+ * Boss (Dec 2026): '"Got more questions? " এই বক্সটা শুধু QUESTIONS ASKED
+ * FREQUENTLY সেকশনের মধ্যেই থাকবে। এই সেকশনের বাম দিকে কোণায়. and Ask us বাটনে
+ * ক্লিক করলে এটার প্রস্থ একটু বাড়বে, উন্নত হয় সুন্দরভাবে লেখা যাচ্ছে না মনে হয়.'
  *
- * So the card left the FAQ panel (its old top-left slot in the panel's grid is now
- * empty, exactly as the panel was designed around it) and became a widget pinned
- * to the left edge of the viewport, opposite the call/WhatsApp pair — the same
- * contents as before (heading, body, gold "Ask Us" button) with a slow up-and-down
- * float added in globals.css (.ask-float). The float pauses while the form is open
- * so nothing moves under the visitor's fingers, and it is switched off entirely
- * under prefers-reduced-motion.
+ * So the page-wide floating widget is gone: the card lives in the FAQ panel's own
+ * left column again — the column the design laid out for it — pinned with
+ * `position: sticky` so it stays in view while the visitor reads this section's
+ * questions and leaves with the section. Its contents are the design's own
+ * (heading, body, gold "Ask Us" button) with the slow up-and-down float from
+ * globals.css (.ask-float), which pauses while the form is open and is switched
+ * off entirely under prefers-reduced-motion.
  *
  * Clicking "Ask Us" reveals the name / phone / question fields + the Send button
- * (components/AskUsForm.tsx) inside the same box; Escape or the × closes it again
- * and the first field takes focus on open.
+ * (components/AskUsForm.tsx) and widens the box: the panel's left column is only
+ * 238px at the 1920 design width, too cramped to type in. The extra width reaches
+ * into the column gap, so the question column is never covered. Escape or the ×
+ * closes it again and hands the focus back to the button.
  */
 export default function AskUsCard() {
   const [open, setOpen] = useState(false);
@@ -47,7 +49,6 @@ export default function AskUsCard() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
-        buttonRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -63,19 +64,20 @@ export default function AskUsCard() {
   return (
     <div
       data-open={open ? "true" : "false"}
-      className="ask-float fixed bottom-[clamp(14px,2.3vw,33px)] left-[clamp(12px,1.5vw,29px)] z-40 w-[clamp(184px,14.1vw,271px)]"
+      className={`ask-float relative z-20 mx-auto w-full transition-[width,max-width] duration-300 ease-out motion-reduce:transition-none md:mx-0 md:max-w-none ${
+        open
+          ? "max-w-[min(400px,100%)] md:w-[clamp(290px,17.2vw,330px)]"
+          : "max-w-[320px] md:w-[clamp(180px,12.4vw,238px)]"
+      }`}
     >
       <div
         ref={panelRef}
-        className="relative rounded-[clamp(16px,1.04vw,20px)] bg-white px-[clamp(14px,1.15vw,22px)] pt-[clamp(18px,1.61vw,31px)] pb-[clamp(18px,1.72vw,33px)] text-center shadow-[0_clamp(8px,0.6vw,12px)_clamp(20px,1.6vw,30px_rgba(0,0,0,0.16))]"
+        className="relative rounded-[clamp(16px,1.04vw,20px)] bg-white px-[clamp(14px,1.15vw,22px)] pt-[clamp(18px,1.61vw,31px)] pb-[clamp(18px,1.72vw,33px)] text-center shadow-[0_clamp(8px,0.6vw,12px)_clamp(20px,1.6vw,30px_rgba(0,0,0,0.12))]"
       >
         {open ? (
           <button
             type="button"
-            onClick={() => {
-              setOpen(false);
-              buttonRef.current?.focus();
-            }}
+            onClick={() => setOpen(false)}
             aria-label="Close the question form"
             className="absolute top-[clamp(8px,0.6vw,11px)] right-[clamp(8px,0.6vw,11px)] flex size-[clamp(20px,1.25vw,24px)] items-center justify-center rounded-full text-[clamp(14px,0.83vw,16px)] leading-none text-ink/60 transition-colors hover:bg-black/5 hover:text-ink"
           >

@@ -2,15 +2,17 @@
 
 import { useId, useRef, useState } from "react";
 
+import AskUsCard from "@/components/AskUsCard";
 import { faqDefaultOpen, faqTabs, FAQ_TODO_ANSWER } from "@/lib/faq";
 
 /**
  * Section 6's interactive part — the tab pills and the accordion inside the
  * light-grey panel.
  *
- * The "Got more questions?" card used to sit in this panel's top-left slot; per
- * Boss it is now a floating widget (components/AskUsCard.tsx), so that column is
- * left empty exactly as the panel's own geometry provides for it.
+ * The "Got more questions?" card sits in the panel's own left column
+ * (components/AskUsCard.tsx) and is pinned with `position: sticky` for the length
+ * of this section, so it stays readable without following the visitor down the
+ * whole page.
  *
  * Layout numbers come from "Website sections./Sixth section.png" measured at
  * 1920 (the design width): panel 1623 wide with 111.5 inner padding, a 238px
@@ -214,6 +216,12 @@ export default function FaqPanel() {
               </div>
             );
           })}
+        </div>
+
+        {/* "Got more questions?" card — the panel's own left column, pinned so it
+            stays in view while this section is read, and gone with the section. */}
+        <div className="md:col-start-1 md:row-start-1 md:sticky md:top-[clamp(80px,5.73vw,110px)] md:self-start">
+          <AskUsCard />
         </div>
 
       </div>
