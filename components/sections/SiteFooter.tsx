@@ -1,7 +1,6 @@
 import Image from "next/image";
 
 import BackToTop from "@/components/BackToTop";
-import SectionPattern from "@/components/SectionPattern";
 import {
   footerContact,
   footerCopyright,
@@ -51,8 +50,7 @@ export default function SiteFooter() {
       aria-label="Site footer"
       className="relative -mt-[clamp(40px,4.17vw,80px)] bg-panel pt-[clamp(60px,7.42vw,142.5px)] pb-[clamp(24px,2.5vw,48px)] text-ink"
     >
-      <SectionPattern variant="footer" />
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
+      <div className="mx-auto w-full max-w-[1440px] px-5">
         <div
           data-reveal
           className="flex flex-col gap-[clamp(28px,2.5vw,48px)] md:flex-row md:items-start md:gap-0"

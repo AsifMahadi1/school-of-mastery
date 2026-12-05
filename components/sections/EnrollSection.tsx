@@ -1,5 +1,4 @@
 import EnrollForm from "@/components/EnrollForm";
-import SectionPattern from "@/components/SectionPattern";
 
 /**
  * Section 5 — enrollment (id="#enroll").
@@ -24,8 +23,7 @@ export default function EnrollSection() {
       aria-labelledby="enroll-heading"
       className="relative bg-black pb-[clamp(40px,5.83vw,112px)]"
     >
-      <SectionPattern variant="enroll" />
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
+      <div className="mx-auto w-full max-w-[1440px] px-5">
         <div className="mx-auto w-full max-w-[928px]">
           <h2 id="enroll-heading" data-reveal className="font-display course-display text-gold uppercase">
             <span
