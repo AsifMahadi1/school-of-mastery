@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 
+import AskUsForm from "@/components/AskUsForm";
 import { faqCard, faqDefaultOpen, faqTabs, FAQ_TODO_ANSWER } from "@/lib/faq";
 
 /**
@@ -221,14 +222,9 @@ export default function FaqPanel() {
             <p className="mt-[clamp(4px,0.31vw,6px)] font-body text-[clamp(14px,0.6638vw,12.75px)] leading-[clamp(20px,0.9375vw,18px)] font-light text-ink">
               {faqCard.body}
             </p>
-            <a
-              href={faqCard.cta.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-[clamp(14px,1.2vw,23px)] flex h-[clamp(30px,1.82vw,35px)] w-full items-center justify-center rounded-full bg-gold font-body text-[clamp(15px,0.9375vw,18px)] leading-none font-semibold text-ink transition-colors duration-200 hover:bg-gold-deep"
-            >
-              {faqCard.cta.label}
-            </a>
+            {/* The card used to hold a WhatsApp button; Boss asked for a form here
+                instead (name + phone + question -> the sheet's Questions tab). */}
+            <AskUsForm />
           </div>
         </div>
       </div>

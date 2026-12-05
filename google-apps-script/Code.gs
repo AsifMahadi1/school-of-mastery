@@ -6,12 +6,20 @@
  * payment screenshot to Drive). Setup + deployment steps: see README.md in this
  * folder.
  *
- * Contract with app/api/enroll/route.ts (POST, JSON body):
- *   request  { secret, fullName, profession, phone, address,
- *              paymentMethod, transactionId, screenshot: { fileName,
- *              contentType, base64 } | null }
- *   response { ok: true }
- *          | { ok: false, duplicate?: true, error: string }
+ * Two routes share this one deployment (same URL, same secret):
+ *
+ *   enrollment — app/api/enroll/route.ts (POST, JSON body):
+ *     request  { secret, fullName, profession, phone, address, paymentMethod,
+ *                transactionId, screenshot: { fileName, contentType,
+ *                base64 } | null }
+ *     response { ok: true }
+ *            | { ok: false, duplicate?: true, error: string }
+ *
+ *   question   — app/api/ask/route.ts (the FAQ card's "Ask Us" form):
+ *     request  { secret, action: 'question', name, phone, question }
+ *     response { ok: true } | { ok: false, error: string }
+ *   Questions land in their own tab (QUESTION_SHEET_NAME) so they never mix
+ *   with the enrollment rows; the tab + header row are made on first use.
  */
 
 // --- Settings (edit these) ----------------------------------------------
@@ -53,6 +61,14 @@ var HEADERS = [
 // check.
 var TRANSACTION_COLUMN = 7;
 
+// --- "Ask Us" questions ---------------------------------------------------
+// The FAQ card's form. Questions go into their own tab so the teacher can read
+// them without scrolling past hundreds of enrollment rows. The tab and its
+// header row are created on the first question.
+var QUESTION_SHEET_NAME = 'Questions';
+
+var QUESTION_HEADERS = ['Timestamp', 'Name', 'Phone', 'Question', 'Status'];
+
 // --- Web App entry point -------------------------------------------------
 
 function doPost(e) {
@@ -90,6 +106,11 @@ function doGet(e) {
       spreadsheetUrl: spreadsheet.getUrl(),
       tabWrittenTo: sheet.getName(),
       dataRows: Math.max(0, sheet.getLastRow() - 1),
+      questionTab: QUESTION_SHEET_NAME,
+      questionRows: (function () {
+        var q = spreadsheet.getSheetByName(QUESTION_SHEET_NAME);
+        return q ? Math.max(0, q.getLastRow() - 1) : 0;
+      })(),
       allTabs: spreadsheet.getSheets().map(function (tab) {
         return tab.getName() + ' (' + Math.max(0, tab.getLastRow() - 1) + ' rows)';
       }),
@@ -106,6 +127,10 @@ function json_(value) {
 function handle_(body) {
   if (SECRET && body.secret !== SECRET) {
     return { ok: false, error: 'Unauthorized' };
+  }
+
+  if (String(body.action || '') === 'question') {
+    return handleQuestion_(body);
   }
 
   var transactionId = String(body.transactionId || '').trim();
@@ -148,6 +173,32 @@ function handle_(body) {
   }
 }
 
+/**
+ * One "Ask Us" question -> one row in the Questions tab.
+ *
+ * No duplicate check: the same person may legitimately ask several questions.
+ * All three fields are required (the site validates them too, but the endpoint
+ * answers anyone who has the URL, so it checks again here).
+ */
+function handleQuestion_(body) {
+  var name = String(body.name || '').trim();
+  var phone = String(body.phone || '').trim();
+  var question = String(body.question || '').trim();
+  if (!name || !phone || !question) {
+    return { ok: false, error: 'Name, phone and question are all required' };
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = getQuestionSheet_();
+    sheet.appendRow([new Date(), str_(name), str_(phone), str_(question), 'new']);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 // --- Helpers -------------------------------------------------------------
 
 function getSpreadsheet_() {
@@ -174,6 +225,27 @@ function getSheet_() {
     sheet = spreadsheet.insertSheet(SHEET_NAME || 'Enrollments');
   }
   ensureHeaders_(sheet);
+  return sheet;
+}
+
+/**
+ * The Questions tab, created with its header row on first use.
+ *
+ * Deliberately its own tab: the enrollment tab's columns are a completely
+ * different shape, and mixing them would make both unreadable. The name is
+ * configurable above so the teacher can rename it to whatever suits the sheet
+ * (rename the tab AND the constant together).
+ */
+function getQuestionSheet_() {
+  var spreadsheet = getSpreadsheet_();
+  var sheet = spreadsheet.getSheetByName(QUESTION_SHEET_NAME);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(QUESTION_SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, QUESTION_HEADERS.length).setValues([QUESTION_HEADERS]);
+    sheet.setFrozenRows(1);
+  }
   return sheet;
 }
 

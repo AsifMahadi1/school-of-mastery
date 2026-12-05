@@ -1,5 +1,6 @@
 import { ID_CHECK_LABELS, type IdCheckVerdict } from "@/lib/ocr";
 import type { EnrollmentInput } from "@/lib/enrollment";
+import type { QuestionInput } from "@/lib/question";
 
 /**
  * Google Sheets backend for the enrollment form.
@@ -59,11 +60,18 @@ export type SubmitEnrollmentResult =
  * `{ ok: false }` answer (duplicate transaction ID, rejected secret, …) is
  * returned, not thrown, so the route can map it to the right status code.
  */
-export async function submitEnrollment(
-  record: EnrollmentInput,
-  screenshot: ScreenshotPayload | null,
-  check: ScreenshotCheck,
-): Promise<SubmitEnrollmentResult> {
+/**
+ * One POST to the Web App, with both forms sharing the same error contract.
+ *
+ * The enrollment form and the "Ask Us" question form hit the SAME deployment
+ * (one URL, one secret); the payload carries an `action` for the question form,
+ * which the script routes to its own tab. Throws when the endpoint is
+ * unreachable or answers with something that is not the expected JSON — the
+ * caller logs it and shows a generic error. A `{ ok: false }` answer (rejected
+ * secret, duplicate transaction ID, missing field, …) is returned, not thrown,
+ * so the route can map it to the right status code.
+ */
+async function postToWebApp(payload: Record<string, unknown>): Promise<SubmitEnrollmentResult> {
   if (!webAppUrl) {
     throw new Error(
       "ENROLL_WEBAPP_URL is not set — see .env.example and google-apps-script/README.md.",
@@ -73,20 +81,14 @@ export async function submitEnrollment(
   const response = await fetch(webAppUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      secret: webAppSecret,
-      ...record,
-      screenshot,
-      screenshotReadId: check.detectedId,
-      screenshotCheck: ID_CHECK_LABELS[check.verdict],
-    }),
+    body: JSON.stringify({ secret: webAppSecret, ...payload }),
     redirect: "follow",
     cache: "no-store",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
-    throw new Error(`Enrollment endpoint returned HTTP ${response.status}.`);
+    throw new Error(`Backend endpoint returned HTTP ${response.status}.`);
   }
 
   const text = await response.text();
@@ -96,21 +98,40 @@ export async function submitEnrollment(
   } catch {
     // A misconfigured deployment (access not "Anyone", script error page, …)
     // answers with HTML instead of JSON.
-    throw new Error(`Enrollment endpoint did not return JSON: ${text.slice(0, 200)}`);
+    throw new Error(`Backend endpoint did not return JSON: ${text.slice(0, 200)}`);
   }
 
   if (!data || typeof data !== "object") {
-    throw new Error("Enrollment endpoint returned an unexpected payload.");
+    throw new Error("Backend endpoint returned an unexpected payload.");
   }
 
-  const payload = data as { ok?: unknown; duplicate?: unknown; error?: unknown };
-  if (payload.ok === true) {
+  const body = data as { ok?: unknown; duplicate?: unknown; error?: unknown };
+  if (body.ok === true) {
     return { ok: true };
   }
 
   return {
     ok: false,
-    duplicate: payload.duplicate === true,
-    error: typeof payload.error === "string" && payload.error ? payload.error : "Unknown error",
+    duplicate: body.duplicate === true,
+    error: typeof body.error === "string" && body.error ? body.error : "Unknown error",
   };
+}
+
+/** Appends one enrollment row through the Web App. */
+export async function submitEnrollment(
+  record: EnrollmentInput,
+  screenshot: ScreenshotPayload | null,
+  check: ScreenshotCheck,
+): Promise<SubmitEnrollmentResult> {
+  return postToWebApp({
+    ...record,
+    screenshot,
+    screenshotReadId: check.detectedId,
+    screenshotCheck: ID_CHECK_LABELS[check.verdict],
+  });
+}
+
+/** Appends one "Ask Us" question row through the same Web App. */
+export async function submitQuestion(record: QuestionInput): Promise<SubmitEnrollmentResult> {
+  return postToWebApp({ action: "question", ...record });
 }

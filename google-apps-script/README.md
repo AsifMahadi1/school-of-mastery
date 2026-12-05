@@ -52,12 +52,42 @@ browser  ──multipart──▶  /api/enroll  ──JSON+base64──▶  Apps
    ```
    Restart the dev/server process so it picks up the new env.
 
+## The "Ask Us" questions (same deployment)
+
+The FAQ panel's card posts to `/api/ask`, which hits **the same Web App URL with
+the same secret** — the payload carries `action: "question"` and the script
+routes it to its own tab:
+
+| Tab         | Written by            | Columns                                                    |
+|-------------|-----------------------|------------------------------------------------------------|
+| first tab   | `/api/enroll`         | Timestamp, Full Name, Profession, Phone, Address, …        |
+| `Questions` | `/api/ask` (the card) | Timestamp, Name, Phone, Question, Status (`new`)           |
+
+The `Questions` tab is created with its header row the first time a question
+arrives; nothing in the enrollment tab changes. Rename the tab and the script's
+`QUESTION_SHEET_NAME` together if you want a different name.
+
+**Updating a deployment that is already live:** open the sheet → Extensions →
+Apps Script, replace `Code.gs` with the version in this folder, then
+**Deploy → Manage deployments → (the edit pencil) → Version: New version →
+Deploy**. The `/exec` URL stays the same, so `.env.local` needs no change. (A
+"New deployment" instead of a new *version* would give you a different URL.)
+
 ## Verify
 
 Open the `/exec` URL in a browser. You should see:
 
 ```json
 {"ok":true,"service":"school-of-mastery-enrollments"}
+```
+
+With `?token=<ENROLL_WEBAPP_SECRET>` it also reports where the rows are going —
+the spreadsheet, the tab, how many rows, every tab in the file, and how many
+questions have arrived:
+
+```json
+{"ok":true,"spreadsheet":"…","tabWrittenTo":"Sheet1","dataRows":37,
+ "questionTab":"Questions","questionRows":4,"allTabs":["Sheet1 (37 rows)","Questions (4 rows)"]}
 ```
 
 Then submit the form on the site: a new row appears in the first tab of the

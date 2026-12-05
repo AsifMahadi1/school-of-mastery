@@ -11,7 +11,8 @@ import { z } from "zod";
  * international (+8801XXXXXXXXX) or local (01XXXXXXXXX) form.
  */
 
-const phoneRegex = /^(?:\+8801|01)[3-9]\d{8}$/;
+/** Bangladeshi mobile numbers, international (+8801XXXXXXXXX) or local (01XXXXXXXXX). */
+export const phoneRegex = /^(?:\+8801|01)[3-9]\d{8}$/;
 
 /** Strip the spaces/dashes people paste into phone inputs before validating. */
 export function normalizePhone(value: string): string {
