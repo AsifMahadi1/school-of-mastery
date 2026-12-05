@@ -91,12 +91,13 @@ body {
  * so an unlayered rule always wins the cascade — a `md:transition-[width]`
  * utility was silently overridden and the width snapped while the rest of the
  * row glided. It re-states the reveal's own transition (opacity/transform) and
- * appends width, keeping both working. */
+ * appends width, keeping both working. The width ramp shares the hover
+ * expansion's even ease-in-out. */
 .watch-thumb {
   transition:
     opacity var(--reveal-fade, 640ms) cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0ms),
     transform var(--reveal-move, 880ms) cubic-bezier(0.16, 0.84, 0.28, 1) var(--reveal-delay, 0ms),
-    width 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    width 1000ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
