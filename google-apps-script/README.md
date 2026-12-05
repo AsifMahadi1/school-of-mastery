@@ -20,8 +20,10 @@ browser  ──multipart──▶  /api/enroll  ──JSON+base64──▶  Apps
 ## One-time setup (≈5 minutes)
 
 1. **Make the sheet.** Create a Google Sheet in the account that should own it
-   (the teacher's, or a shared account). Name it anything — the script creates
-   an `Enrollments` tab with headers on the first submission.
+   (the teacher's, or a shared account). Name it anything — the script writes
+   into the spreadsheet's **first tab** (or the tab named in `SHEET_NAME`) and
+   lays the header row down there if the tab is still empty. It never creates
+   an extra tab.
 
 2. **Open the script editor from inside that sheet:**
    Extensions → Apps Script.
@@ -58,8 +60,8 @@ Open the `/exec` URL in a browser. You should see:
 {"ok":true,"service":"school-of-mastery-enrollments"}
 ```
 
-Then submit the form on the site: a new row appears in the `Enrollments` tab,
-and (if a screenshot was attached) a file appears in Drive with its link in the
+Then submit the form on the site: a new row appears in the first tab of the
+spreadsheet, and (if a screenshot was attached) a file appears in Drive with its link in the
 `Screenshot` column. Submitting the same transaction ID again returns the
 "already submitted" message and adds no row.
 
@@ -79,9 +81,11 @@ column is added, so an existing sheet does not need to be edited by hand.
 
 ## Troubleshooting
 
-**A submission seems to have vanished.** The rows never go into `Sheet1` — the
-script creates and writes to a tab named `Enrollments` (see `SHEET_NAME` at the
-top of `Code.gs`). Check the tab strip at the bottom of the spreadsheet first.
+**A submission seems to have vanished.** The rows go into the spreadsheet's
+first tab (or the tab named in `SHEET_NAME` at the top of `Code.gs`) — check
+the tab strip at the bottom of the spreadsheet first. Note that changing
+`SHEET_NAME` moves future rows only: the duplicate check reads the tab it
+writes to, so IDs recorded in the old tab are no longer remembered.
 
 To see exactly where rows are going, open:
 

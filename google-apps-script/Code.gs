@@ -20,8 +20,10 @@
 // own random string before deploying.
 var SECRET = 'CHANGE_ME';
 
-// Sheet (tab) the rows go into. Created with a header row if it is missing.
-var SHEET_NAME = 'Enrollments';
+// Tab the rows go into. '' = the spreadsheet's FIRST tab — the one the sheet
+// already has. No extra tab is created. Set a name only if you want the rows
+// kept in their own tab (it is created on first use if it does not exist yet).
+var SHEET_NAME = '';
 
 // Leave '' when the script is BOUND to the spreadsheet (Extensions > Apps
 // Script from inside the sheet). Set it to the spreadsheet ID when the script
@@ -160,9 +162,16 @@ function getSpreadsheet_() {
 }
 
 function getSheet_() {
-  var sheet = getSpreadsheet_().getSheetByName(SHEET_NAME);
+  var spreadsheet = getSpreadsheet_();
+  var sheet = SHEET_NAME ? spreadsheet.getSheetByName(SHEET_NAME) : spreadsheet.getSheets()[0];
+
+  // The configured tab is gone (renamed/deleted) — fall back to the first tab
+  // rather than quietly creating a new one.
   if (!sheet) {
-    sheet = getSpreadsheet_().insertSheet(SHEET_NAME);
+    sheet = spreadsheet.getSheets()[0];
+  }
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(SHEET_NAME || 'Enrollments');
   }
   ensureHeaders_(sheet);
   return sheet;
@@ -186,13 +195,16 @@ function ensureHeaders_(sheet) {
     for (var i = 0; i < HEADERS.length; i++) {
       if (String(current[i] || '').trim() !== HEADERS[i]) {
         sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-        break;
+        sheet.setFrozenRows(1);
+        return;
       }
     }
+    // Header row already correct: leave it, and the frozen row, as they are.
   } else if (sheet.getLastRow() === 0) {
+    // An empty tab — lay the header row down before the first submission.
     sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sheet.setFrozenRows(1);
   }
-  sheet.setFrozenRows(1);
 }
 
 /** Row number (1-based) of an existing transaction ID, or -1. */
