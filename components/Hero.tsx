@@ -12,14 +12,15 @@ import { siteConfig } from "@/lib/siteConfig";
  * circle covers a much larger slice of the picture, so a fixed radius reads as an
  * oversized blob on a phone and as a small dot on a wide monitor. Boss asked for
  * a bigger circle on DESKTOP (Dec 2026: 'সেই সার্কেলটা ডেক্সটপের জন্য আরেকটু বড়
- * করতে হবে'), so the design value is now 210px (= 420px across, up from 340) —
- * measured as a 288 → ~356px solid-core span at 1920 — while the touch floor
- * stays 84px so small devices are untouched ('ছোট ডিভাইসে ছোট').
+ * করতে হবে', then 'আরেকটু বড় কর দেখি'), so the design value is now 250px
+ * (= 500px across, up from the mockup's 340px) — measured as a 288 → ~425px
+ * solid-core span at 1920 — while the touch floor stays 84px so small devices
+ * are untouched ('ছোট ডিভাইসে ছোট').
  * Recomputed on every pointer move, so a resize needs no listener.
  */
-const SPOT_RADIUS_MAX = 210;
+const SPOT_RADIUS_MAX = 250;
 const SPOT_RADIUS_MIN = 84;
-const SPOT_RADIUS_VW = 210 / 1920;
+const SPOT_RADIUS_VW = 250 / 1920;
 
 function spotRadius(): number {
   const vw = typeof window === "undefined" ? 1920 : window.innerWidth;
