@@ -96,17 +96,17 @@ export default function SiteFooter() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={item.label}
-                        className="grid size-[clamp(30px,1.93vw,37px)] place-items-center rounded-full bg-white transition-colors duration-200 hover:bg-white/80"
+                        className="group grid size-[clamp(30px,1.93vw,37px)] place-items-center rounded-full bg-white transition-colors duration-200 hover:bg-white/80"
                       >
-                        <Image src={item.icon} alt="" width={48} height={48} className={`${item.iconClass} object-contain`} />
+                        <Image src={item.icon} alt="" width={48} height={48} className={`${item.iconClass} object-contain brightness-0 transition-[filter] duration-300 group-hover:brightness-100 motion-reduce:transition-none`} />
                       </a>
                     ) : (
                       <span
                         title={`TODO(client): ${item.label} link not supplied yet`}
                         aria-label={`${item.label} — link not supplied yet`}
-                        className="grid size-[clamp(30px,1.93vw,37px)] place-items-center rounded-full bg-white"
+                        className="group grid size-[clamp(30px,1.93vw,37px)] place-items-center rounded-full bg-white"
                       >
-                        <Image src={item.icon} alt="" width={48} height={48} className={`${item.iconClass} object-contain`} />
+                        <Image src={item.icon} alt="" width={48} height={48} className={`${item.iconClass} object-contain brightness-0 transition-[filter] duration-300 group-hover:brightness-100 motion-reduce:transition-none`} />
                       </span>
                     )}
                   </li>
@@ -115,33 +115,43 @@ export default function SiteFooter() {
             </div>
           </div>
 
-          {/* 2 — Contact us */}
-          <div className="md:mt-[clamp(20px,1.7vw,32.5px)] md:ml-[10.4%] md:w-[11.6%]">
-            <h3 className={headingClass}>{footerContact.heading}</h3>
-            <ul className="mt-[clamp(8px,0.94vw,18px)]">
-              {footerContact.items.map((item) => (
-                <li key={item.label}>
-                  <ListLink href={item.href} label={item.label} className={linkClass} />
-                </li>
-              ))}
-            </ul>
+          {/* 2 + 3 — Contact us and Sections. On phones Boss wants the two lists
+              side by side (Dec 2026: 'মোবাইল ভার্সনের, ফুটারটাতে কন্টাক্ট আস ও
+              সেকশনস এই দুটো তালিকা পাশাপাশি থাকবে'), so they share one row
+              (`justify-between`); from md up the wrapper disappears with
+              `md:contents` and the two columns take part in the footer's own
+              flex row exactly as the mockup lays them out. */}
+          <div className="flex items-start justify-between gap-[clamp(16px,4vw,40px)] md:contents">
+            {/* 2 — Contact us */}
+            <div className="md:mt-[clamp(20px,1.7vw,32.5px)] md:ml-[10.4%] md:w-[11.6%]">
+              <h3 className={headingClass}>{footerContact.heading}</h3>
+              <ul className="mt-[clamp(8px,0.94vw,18px)]">
+                {footerContact.items.map((item) => (
+                  <li key={item.label}>
+                    <ListLink href={item.href} label={item.label} className={linkClass} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* 3 — Sections */}
+            <div className="md:mt-[clamp(20px,1.7vw,32.5px)] md:ml-[14%] md:w-[10%]">
+              <h3 className={headingClass}>{footerSections.heading}</h3>
+              <ul className="mt-[clamp(8px,0.94vw,18px)]">
+                {footerSections.items.map((item) => (
+                  <li key={item.label}>
+                    <a className={linkClass} href={item.href}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          {/* 3 — Sections */}
-          <div className="md:mt-[clamp(20px,1.7vw,32.5px)] md:ml-[14%] md:w-[10%]">
-            <h3 className={headingClass}>{footerSections.heading}</h3>
-            <ul className="mt-[clamp(8px,0.94vw,18px)]">
-              {footerSections.items.map((item) => (
-                <li key={item.label}>
-                  <a className={linkClass} href={item.href}>
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <BackToTop className="md:mt-[clamp(50px,5.81vw,111.5px)] md:mr-[4.2%] md:ml-auto" />
+          {/* `self-end` (phones) right-aligns the button; md:self-auto hands the md
+              placement back to the parent's md:items-start + md:ml-auto. */}
+          <BackToTop className="self-end md:mt-[clamp(50px,5.81vw,111.5px)] md:mr-[4.2%] md:ml-auto md:self-auto" />
         </div>
 
         <hr className="mt-[clamp(24px,2.29vw,44px)] border-t-2 border-[#a9a9a9]" />

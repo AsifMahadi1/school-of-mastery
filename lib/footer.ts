@@ -20,9 +20,18 @@ export const footerSocialIcons = [
   // The supplied icon files carry different amounts of built-in padding, so each
   // gets the scale that reproduces the design's ink size inside the 37px circle
   // (design inks: Discord 25×19, YouTube 24×17, Facebook 14×26).
+  //
+  // COLOUR: the glyph is the SAME artwork as the mono one in either state — the
+  // renderer puts `brightness-0` on the image (black silhouette, which is how the
+  // design draws them) and lifts it to full colour on hover (Boss Dec 2026:
+  // 'ডিসকর্ড youtube ও facebook আইকন গুলো হবার করলে কালারফুল হবে অন্যথায় সাদা
+  // কালো থাকবে'). So the files named here are the BRAND-COLOURED ones: Discord's
+  // own mark (#5865F2), plus youtube-red.png / facebook-blue.png, which are the
+  // black PNGs with their alpha repainted in the brand colour (a flat fill, no
+  // redrawing — the shapes, including YouTube's cut-out triangle, are untouched).
   { label: "Discord", href: siteConfig.discordUrl, icon: "/icons/discord-icon-svgrepo-com.svg", iconClass: "h-[66%] w-[66%]" },
-  { label: "YouTube", href: siteConfig.youtubeUrl, icon: "/icons/youtube.png", iconClass: "h-[64%] w-[64%]" },
-  { label: "Facebook", href: siteConfig.facebookUrl, icon: "/icons/facebook.png", iconClass: "h-[90%] w-[90%]" },
+  { label: "YouTube", href: siteConfig.youtubeUrl, icon: "/icons/youtube-red.png", iconClass: "h-[64%] w-[64%]" },
+  { label: "Facebook", href: siteConfig.facebookUrl, icon: "/icons/facebook-blue.png", iconClass: "h-[90%] w-[90%]" },
 ];
 
 export const footerContact = {
