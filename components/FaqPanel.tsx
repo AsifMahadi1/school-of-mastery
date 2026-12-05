@@ -9,10 +9,9 @@ import { faqDefaultOpen, faqTabs, FAQ_TODO_ANSWER } from "@/lib/faq";
  * Section 6's interactive part — the tab pills and the accordion inside the
  * light-grey panel.
  *
- * The "Got more questions?" card sits in the panel's own left column
- * (components/AskUsCard.tsx) and is pinned with `position: sticky` for the length
- * of this section, so it stays readable without following the visitor down the
- * whole page.
+ * The "Got more questions?" card sits at the section's bottom-left, in the
+ * panel's own left column (components/AskUsCard.tsx), bottom-aligned with the
+ * question list — the slot the design laid out for it.
  *
  * Layout numbers come from "Website sections./Sixth section.png" measured at
  * 1920 (the design width): panel 1623 wide with 111.5 inner padding, a 238px
@@ -218,9 +217,10 @@ export default function FaqPanel() {
           })}
         </div>
 
-        {/* "Got more questions?" card — the panel's own left column, pinned so it
-            stays in view while this section is read, and gone with the section. */}
-        <div className="md:col-start-1 md:row-start-1 md:sticky md:top-[clamp(80px,5.73vw,110px)] md:self-start">
+        {/* "Got more questions?" card — the section's bottom-left, in the panel's
+            own left column (the design's slot), bottom-aligned with the question
+            list. It scrolls with the page; only the float animates. */}
+        <div className="mt-[clamp(24px,2.5vw,48px)] md:col-start-1 md:row-start-1 md:mt-0 md:self-end">
           <AskUsCard />
         </div>
 

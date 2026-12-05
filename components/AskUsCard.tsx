@@ -12,13 +12,12 @@ import { faqCard } from "@/lib/faq";
  * FREQUENTLY সেকশনের মধ্যেই থাকবে। এই সেকশনের বাম দিকে কোণায়. and Ask us বাটনে
  * ক্লিক করলে এটার প্রস্থ একটু বাড়বে, উন্নত হয় সুন্দরভাবে লেখা যাচ্ছে না মনে হয়.'
  *
- * So the page-wide floating widget is gone: the card lives in the FAQ panel's own
- * left column again — the column the design laid out for it — pinned with
- * `position: sticky` so it stays in view while the visitor reads this section's
- * questions and leaves with the section. Its contents are the design's own
- * (heading, body, gold "Ask Us" button) with the slow up-and-down float from
- * globals.css (.ask-float), which pauses while the form is open and is switched
- * off entirely under prefers-reduced-motion.
+ * So the card sits inside this section only, at its bottom-left: back in the FAQ
+ * panel's own left column, bottom-aligned with the question list (the slot the
+ * design laid out for it), scrolling with the page like the rest of the section.
+ * Its contents are the design's own (heading, body, gold "Ask Us" button) with
+ * the slow up-and-down float from globals.css (.ask-float), which pauses while
+ * the form is open and is switched off entirely under prefers-reduced-motion.
  *
  * Clicking "Ask Us" reveals the name / phone / question fields + the Send button
  * (components/AskUsForm.tsx) and widens the box: the panel's left column is only
