@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { enrollmentSchema } from "@/lib/enrollment";
+import { isIdCheckVerdict, type IdCheckVerdict } from "@/lib/ocr";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { validateScreenshot } from "@/lib/screenshot";
-import { submitEnrollment, type ScreenshotPayload } from "@/lib/sheets";
+import { submitEnrollment, type ScreenshotCheck, type ScreenshotPayload } from "@/lib/sheets";
 
 // The route reads the multipart body and talks to the Apps Script endpoint
 // over fetch, so it runs on the Node.js runtime (the default).
@@ -15,6 +16,10 @@ import { submitEnrollment, type ScreenshotPayload } from "@/lib/sheets";
  * with the same zod schema the browser uses, turns the screenshot into base64,
  * then hands everything to lib/sheets.ts, which appends one row to the
  * teacher's Google Sheet (and stores the screenshot in Drive).
+ *
+ * The form also posts its in-browser OCR verdict ("does the typed transaction ID
+ * appear on the screenshot?"). That answer is only a hint for the teacher, so it
+ * is sanitised here and can never block a submission.
  *
  * Every response is JSON { ok, error? }. Raw backend errors are only ever
  * logged server-side — the client gets a friendly sentence.
@@ -80,8 +85,10 @@ export async function POST(request: NextRequest) {
     };
   }
 
+  const check = readScreenshotCheck(form, screenshot !== null);
+
   try {
-    const result = await submitEnrollment(parsed.data, screenshot);
+    const result = await submitEnrollment(parsed.data, screenshot, check);
     if (!result.ok) {
       if (result.duplicate) {
         return NextResponse.json(
@@ -109,4 +116,32 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ ok: true });
+}
+
+/**
+ * Reads the advisory screenshot check off the form.
+ *
+ * Both values come from the student's browser, so neither is trusted: the verdict
+ * must be one of the known codes, and the detected ID is kept only when it is a
+ * plain alphanumeric token — which also keeps something like "=IMPORTRANGE(...)"
+ * from reaching the spreadsheet as a live formula. A submission with no
+ * screenshot reports "no-screenshot" regardless of what the form claims.
+ */
+const READ_ID_PATTERN = /^[A-Z0-9]{0,20}$/;
+
+const ID_KEEPING_VERDICTS: readonly IdCheckVerdict[] = ["verified", "match-ocr", "mismatch"];
+
+function readScreenshotCheck(form: FormData, hasScreenshot: boolean): ScreenshotCheck {
+  if (!hasScreenshot) {
+    return { verdict: "no-screenshot", detectedId: "" };
+  }
+
+  const claimed = String(form.get("screenshotCheck") ?? "");
+  let verdict: IdCheckVerdict = isIdCheckVerdict(claimed) ? claimed : "not-checked";
+  if (verdict === "no-screenshot") verdict = "not-checked"; // a screenshot is attached
+
+  const rawId = String(form.get("screenshotReadId") ?? "").trim().toUpperCase();
+  const detectedId = ID_KEEPING_VERDICTS.includes(verdict) && READ_ID_PATTERN.test(rawId) ? rawId : "";
+
+  return { verdict, detectedId };
 }

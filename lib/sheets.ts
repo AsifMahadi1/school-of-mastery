@@ -1,3 +1,4 @@
+import { ID_CHECK_LABELS, type IdCheckVerdict } from "@/lib/ocr";
 import type { EnrollmentInput } from "@/lib/enrollment";
 
 /**
@@ -15,6 +16,9 @@ import type { EnrollmentInput } from "@/lib/enrollment";
  *
  * The script answers with JSON: `{ ok: true }` or
  * `{ ok: false, duplicate?: boolean, error: string }`.
+ *
+ * Each row also carries the advisory screenshot/transaction-ID check from the
+ * browser ("Screenshot ID" + "ID Check" columns) — see lib/ocr.ts.
  *
  * The screenshot is sent as base64 inside the same JSON body (Apps Script
  * cannot parse multipart/form-data). MAX_SCREENSHOT_BYTES in lib/screenshot.ts
@@ -34,6 +38,15 @@ export type ScreenshotPayload = {
   base64: string;
 };
 
+/**
+ * The advisory result of the in-browser transaction-ID check. The student's
+ * browser reports it, so it is a hint for the teacher, never a gate.
+ */
+export type ScreenshotCheck = {
+  verdict: IdCheckVerdict;
+  detectedId: string;
+};
+
 export type SubmitEnrollmentResult =
   | { ok: true }
   | { ok: false; duplicate: boolean; error: string };
@@ -49,6 +62,7 @@ export type SubmitEnrollmentResult =
 export async function submitEnrollment(
   record: EnrollmentInput,
   screenshot: ScreenshotPayload | null,
+  check: ScreenshotCheck,
 ): Promise<SubmitEnrollmentResult> {
   if (!webAppUrl) {
     throw new Error(
@@ -59,7 +73,13 @@ export async function submitEnrollment(
   const response = await fetch(webAppUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ secret: webAppSecret, ...record, screenshot }),
+    body: JSON.stringify({
+      secret: webAppSecret,
+      ...record,
+      screenshot,
+      screenshotReadId: check.detectedId,
+      screenshotCheck: ID_CHECK_LABELS[check.verdict],
+    }),
     redirect: "follow",
     cache: "no-store",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

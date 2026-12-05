@@ -63,6 +63,20 @@ and (if a screenshot was attached) a file appears in Drive with its link in the
 `Screenshot` column. Submitting the same transaction ID again returns the
 "already submitted" message and adds no row.
 
+## Columns
+
+`Timestamp | Full Name | Profession | Phone | Address | Payment Method |
+Transaction ID | Status | Screenshot | Screenshot ID | ID Check`
+
+The last two come from the browser's own OCR pass over the payment screenshot
+(`lib/ocr.ts`): `Screenshot ID` is the ID it read, `ID Check` is
+`Verified` / `Match (OCR)` / `Mismatch` / `ID not readable` / `No screenshot` /
+`Not checked`. Treat it as a hint — it is produced on the student's device, so
+it can be wrong, and the form always accepts the submission.
+
+`ensureHeaders_()` tops the header row up on the next submission when a new
+column is added, so an existing sheet does not need to be edited by hand.
+
 ## Notes
 
 - **Editing the code later:** after any change, Deploy → Manage deployments →

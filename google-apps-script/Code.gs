@@ -43,6 +43,8 @@ var HEADERS = [
   'Transaction ID',
   'Status',
   'Screenshot',
+  'Screenshot ID',
+  'ID Check',
 ];
 
 // 1-based column index of 'Transaction ID' in HEADERS — used for the duplicate
@@ -103,9 +105,11 @@ function handle_(body) {
       str_(body.phone),
       str_(body.address),
       str_(body.paymentMethod),
-      transactionId,
+      str_(transactionId),
       'pending',
       screenshotUrl,
+      str_(body.screenshotReadId),
+      str_(body.screenshotCheck) || 'Not checked',
     ]);
 
     return { ok: true };
@@ -132,11 +136,35 @@ function getSheet_() {
   if (!sheet) {
     sheet = getSpreadsheet_().insertSheet(SHEET_NAME);
   }
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    sheet.setFrozenRows(1);
-  }
+  ensureHeaders_(sheet);
   return sheet;
+}
+
+/**
+ * Keeps the header row in step with HEADERS.
+ *
+ * A spreadsheet that already existed keeps its old header row when the script
+ * gains a column, so after adding "Screenshot ID" / "ID Check" the new values
+ * would land under blank headers. This tops the row up on the next submission.
+ * A sheet whose first cell is not our "Timestamp" (renamed by hand, or a
+ * different tab) is deliberately left alone.
+ */
+function ensureHeaders_(sheet) {
+  var width = sheet.getLastColumn();
+  var current = width ? sheet.getRange(1, 1, 1, width).getValues()[0] : [];
+  var ours = String(current[0] || '').trim() === HEADERS[0];
+
+  if (ours) {
+    for (var i = 0; i < HEADERS.length; i++) {
+      if (String(current[i] || '').trim() !== HEADERS[i]) {
+        sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+        break;
+      }
+    }
+  } else if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  }
+  sheet.setFrozenRows(1);
 }
 
 /** Row number (1-based) of an existing transaction ID, or -1. */
@@ -172,7 +200,11 @@ function saveScreenshot_(shot, transactionId) {
 }
 
 function str_(value) {
-  return value === undefined || value === null ? '' : String(value);
+  var text = value === undefined || value === null ? '' : String(value);
+  // Everything here comes from a public form, and Sheets evaluates a cell that
+  // starts with = + - @ as a formula — so a name typed as "=IMPORTRANGE(...)"
+  // would execute. A leading apostrophe forces plain text (Sheets hides it).
+  return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
 
 function sanitizeName_(name) {

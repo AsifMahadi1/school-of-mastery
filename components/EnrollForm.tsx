@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { enrollFields, enrollmentSchema, PAYMENT_METHODS, type EnrollFieldName } from "@/lib/enrollment";
+import { checkTransactionId, type IdCheckResult } from "@/lib/ocr";
 import { SCREENSHOT_ACCEPT, validateScreenshot } from "@/lib/screenshot";
+import { readScreenshotText } from "@/lib/screenshot-ocr";
 import { siteConfig } from "@/lib/siteConfig";
 
 /**
@@ -15,6 +17,10 @@ import { siteConfig } from "@/lib/siteConfig";
  * client's logo on top, white pill inputs (label above, * = required), the
  * fee/payment info row, the gold Confirm button and the Discord footnote.
  * Field rules come from lib/enrollment.ts (the same zod schema the API uses).
+ *
+ * Choosing a screenshot also starts a Tesseract (WebAssembly) read of the image,
+ * and the transaction ID it shows is compared with the typed one — see
+ * lib/ocr.ts. That check is advisory: it never blocks the submit button.
  */
 
 /** The footnote's link — the design points at discord.com. */
@@ -48,6 +54,8 @@ const labelClass =
 
 const errorClass = "mt-1.5 pl-[clamp(6px,1.25vw,24px)] font-body text-[clamp(12px,0.73vw,14px)] text-[#ec1c24]";
 
+const noteClass = "mt-1.5 pl-[clamp(6px,1.25vw,24px)] font-body text-[clamp(12px,0.83vw,16px)] leading-[1.4]";
+
 function UploadGlyph() {
   return (
     <svg viewBox="0 0 20 22" aria-hidden="true" className="h-[62%] w-[62%] fill-none stroke-[#1c1c1c] stroke-[1.6]" strokeLinecap="round" strokeLinejoin="round">
@@ -71,6 +79,53 @@ function CheckGlyph() {
     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[52%] w-[52%] fill-none stroke-[#1c1c1c] stroke-[2.4]" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 12.5l5.5 5.5L20 7" />
     </svg>
+  );
+}
+
+/**
+ * What the in-browser transaction-ID check concluded, shown under the screenshot
+ * field. A mismatch only asks the student to double-check — it never blocks.
+ */
+function ScreenshotCheckNote({ check, status }: { check: IdCheckResult | null; status: "idle" | "running" | "done" }) {
+  if (status === "running") {
+    return (
+      <p role="status" aria-live="polite" className={`${noteClass} flex items-center gap-2 text-[#908d93]`}>
+        <span
+          aria-hidden="true"
+          className="size-[1em] animate-spin rounded-full border-2 border-[#1c1c1c]/20 border-t-[#1c1c1c]/70"
+        />
+        Reading the transaction ID from your screenshot…
+      </p>
+    );
+  }
+  if (!check || check.verdict === "not-checked") {
+    return null;
+  }
+  if (check.verdict === "verified") {
+    return (
+      <p role="status" aria-live="polite" className={`${noteClass} text-[#0f7b3f]`}>
+        ✓ Transaction ID matches the screenshot.
+      </p>
+    );
+  }
+  if (check.verdict === "match-ocr") {
+    return (
+      <p role="status" aria-live="polite" className={`${noteClass} text-[#0f7b3f]`}>
+        ✓ Transaction ID matches the screenshot (read as {check.detectedId}).
+      </p>
+    );
+  }
+  if (check.verdict === "mismatch") {
+    return (
+      <p role="status" aria-live="polite" className={`${noteClass} text-[#b45309]`}>
+        ⚠ The screenshot shows {check.detectedId}, not the ID you typed — please double-check before confirming.
+      </p>
+    );
+  }
+  return (
+    <p role="status" aria-live="polite" className={`${noteClass} text-[#908d93]`}>
+      We couldn&apos;t read the transaction ID from the image — we&apos;ll check it by hand.
+    </p>
   );
 }
 
@@ -109,7 +164,20 @@ export default function EnrollForm() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState<"idle" | "running" | "done">("idle");
+  const [ocrText, setOcrText] = useState("");
+  // Authoritative copy of the OCR result for the submit handler, which can run
+  // before React has re-rendered with the freshly set state.
+  const ocrTextRef = useRef("");
+  const ocrJob = useRef<Promise<void> | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // The check is a pure function of the typed ID and the recognised text, so it
+  // is recomputed on every keystroke instead of being stored.
+  const idCheck = useMemo<IdCheckResult | null>(
+    () => (file && ocrStatus === "done" ? checkTransactionId(values.transactionId, ocrText) : null),
+    [file, ocrStatus, ocrText, values.transactionId],
+  );
 
   function update<K extends keyof Values>(key: K, value: Values[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -118,23 +186,56 @@ export default function EnrollForm() {
     setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
   }
 
+  function stopOcr() {
+    ocrJob.current = null;
+    ocrTextRef.current = "";
+    setOcrText("");
+    setOcrStatus("idle");
+  }
+
+  /**
+   * Reads the ID off the chosen screenshot in the background.
+   *
+   * The raw recognised text is kept rather than a verdict, so the comparison
+   * stays correct while the student is still typing the ID.
+   */
+  function startOcr(image: File) {
+    ocrTextRef.current = "";
+    setOcrText("");
+    setOcrStatus("running");
+    ocrJob.current = readScreenshotText(image)
+      .then((text) => {
+        ocrTextRef.current = text;
+        setOcrText(text);
+        setOcrStatus("done");
+      })
+      .catch(() => {
+        ocrTextRef.current = "";
+        setOcrText("");
+        setOcrStatus("done");
+      });
+  }
+
   function onFileChange(next: File | null) {
     if (preview) URL.revokeObjectURL(preview);
     if (!next) {
       setFile(null);
       setPreview("");
+      stopOcr();
       return;
     }
     const check = validateScreenshot(next);
     if (!check.ok) {
       setFile(null);
       setPreview("");
+      stopOcr();
       setErrors((prev) => ({ ...prev, screenshot: check.error }));
       return;
     }
     setFile(next);
     setPreview(next.type.startsWith("image/") ? URL.createObjectURL(next) : "");
     setErrors((prev) => ({ ...prev, screenshot: undefined }));
+    startOcr(next);
   }
 
   async function copyNumber() {
@@ -196,6 +297,9 @@ export default function EnrollForm() {
     setErrors({});
     setSubmitting(true);
     try {
+      // Let an in-flight OCR pass finish, so the recorded verdict is final.
+      if (ocrJob.current) await ocrJob.current;
+
       const body = new FormData();
       body.append("fullName", parsed.data.fullName);
       body.append("profession", parsed.data.profession);
@@ -203,7 +307,13 @@ export default function EnrollForm() {
       body.append("address", parsed.data.address);
       body.append("paymentMethod", parsed.data.paymentMethod);
       body.append("transactionId", parsed.data.transactionId);
-      if (file) body.append("screenshot", file);
+      if (file) {
+        body.append("screenshot", file);
+        // Advisory: the ID seen on the screenshot vs the one that was typed.
+        const verdict = checkTransactionId(parsed.data.transactionId, ocrTextRef.current);
+        body.append("screenshotCheck", verdict.verdict);
+        body.append("screenshotReadId", verdict.detectedId);
+      }
 
       const response = await fetch("/api/enroll", { method: "POST", body });
       const data = (await response.json().catch(() => null)) as
@@ -401,6 +511,7 @@ export default function EnrollForm() {
                   </span>
                 )}
               </label>
+              {file ? <ScreenshotCheckNote check={idCheck} status={ocrStatus} /> : null}
             </Field>
           </div>
 
