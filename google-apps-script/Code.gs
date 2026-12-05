@@ -61,16 +61,44 @@ function doPost(e) {
   } catch (err) {
     out = { ok: false, error: 'Bad request: ' + (err && err.message ? err.message : err) };
   }
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(
-    ContentService.MimeType.JSON
-  );
+  return json_(out);
 }
 
-// A GET is handy to confirm the deployment is live in a browser.
-function doGet() {
-  return ContentService.createTextOutput(
-    JSON.stringify({ ok: true, service: 'school-of-mastery-enrollments' })
-  ).setMimeType(ContentService.MimeType.JSON);
+/**
+ * A plain GET confirms the deployment is live:
+ *   {"ok":true,"service":"school-of-mastery-enrollments"}
+ *
+ * `?token=<SECRET>` also reports WHERE the rows are going — which spreadsheet,
+ * which tab, how many rows, and every tab in the file. That is the first thing
+ * to check when a submission seems to have vanished. The token is required
+ * because the deployment answers anyone who has the URL.
+ */
+function doGet(e) {
+  var token = e && e.parameter ? e.parameter.token : '';
+  if (!SECRET || token !== SECRET) {
+    return json_({ ok: true, service: 'school-of-mastery-enrollments' });
+  }
+
+  try {
+    var spreadsheet = getSpreadsheet_();
+    var sheet = getSheet_();
+    return json_({
+      ok: true,
+      spreadsheet: spreadsheet.getName(),
+      spreadsheetUrl: spreadsheet.getUrl(),
+      tabWrittenTo: sheet.getName(),
+      dataRows: Math.max(0, sheet.getLastRow() - 1),
+      allTabs: spreadsheet.getSheets().map(function (tab) {
+        return tab.getName() + ' (' + Math.max(0, tab.getLastRow() - 1) + ' rows)';
+      }),
+    });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function json_(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function handle_(body) {

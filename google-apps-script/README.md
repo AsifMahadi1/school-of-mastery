@@ -77,6 +77,23 @@ it can be wrong, and the form always accepts the submission.
 `ensureHeaders_()` tops the header row up on the next submission when a new
 column is added, so an existing sheet does not need to be edited by hand.
 
+## Troubleshooting
+
+**A submission seems to have vanished.** The rows never go into `Sheet1` — the
+script creates and writes to a tab named `Enrollments` (see `SHEET_NAME` at the
+top of `Code.gs`). Check the tab strip at the bottom of the spreadsheet first.
+
+To see exactly where rows are going, open:
+
+```
+<web-app-url>?token=<the SECRET value>
+```
+
+It answers with the spreadsheet's name and URL, the tab it writes to, the number
+of data rows, and every tab in the file with its row count. Without the token the
+deployment only reports that it is alive — it is reachable by anyone who has the
+URL, so it does not reveal the spreadsheet otherwise.
+
 ## Notes
 
 - **Editing the code later:** after any change, Deploy → Manage deployments →
