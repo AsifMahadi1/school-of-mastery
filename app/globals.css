@@ -532,3 +532,227 @@ button:focus-visible,
     );
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Section backgrounds — "engraved gold ripples"
+ * (components/SectionPattern.tsx, one layer per black section)
+ *
+ * ONE language on every section: two concentric-ring systems whose centres
+ * sit `--bgp-shift` apart, so the hairlines beat into soft rosettes (the
+ * engraved guilloche look of a certificate), plus an optional fan of hairline
+ * rays and a whisper of radial glow. Sections differ only in composition —
+ * ring spacing, centre, rays on/off — never in vocabulary.
+ *
+ * Why this shape:
+ *   - only `transform` / `opacity` animate, so scrolling and the reveals stay
+ *     compositor-only;
+ *   - ScrollReveal.tsx flips `data-bgp-run` through an observer, so off-screen
+ *     layers are paused (nothing animates below the fold);
+ *   - the vertical mask lives on the CONTAINER, not on the animated texture:
+ *     if the animated layer carried the mask, its own drift would drag the
+ *     fade with it and the section seam would harden;
+ *   - `overflow:hidden` on the container keeps the oversized texture inside
+ *     the section box (no horizontal scrollbar), and the About layer repeats
+ *     the section's rounded bottom so the art cannot spill onto the grey
+ *     footer;
+ *   - `prefers-reduced-motion` cancels the animation, not the artwork, so
+ *     the pattern still reads as a pattern.
+ * ------------------------------------------------------------------ */
+.bgp {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  /* composition knobs — a variant only ever changes these */
+  --bgp-x: 50%;
+  --bgp-y: 50%;
+  --bgp-step: 54px;
+  --bgp-shift: 21px;
+  --bgp-line: rgba(244, 211, 146, 0.18);
+  --bgp-line2: rgba(244, 211, 146, 0.09);
+  --bgp-ray: transparent;
+  --bgp-ray-gap: 9deg;
+  --bgp-glow: rgba(244, 211, 146, 0.065);
+  --bgp-dur: 96s;
+
+  /* Both ends dissolve into the black — length-clamped, so a short section
+   * does not lose its whole box to the ramps and a tall one keeps a band. */
+  --bgp-soft: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 clamp(40px, 4.5%, 80px),
+    #000 calc(100% - clamp(40px, 4.5%, 80px)),
+    transparent 100%
+  );
+  -webkit-mask-image: var(--bgp-soft);
+  mask-image: var(--bgp-soft);
+}
+
+/* Soft ambient glow at the composition's centre. */
+.bgp::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  background: radial-gradient(
+    56% 60% at var(--bgp-x) var(--bgp-y),
+    var(--bgp-glow) 0%,
+    transparent 72%
+  );
+  animation: bgp-glow 26s ease-in-out infinite alternate;
+}
+
+/* The engraving itself: rings + rings + ray fan, drifting a hair. */
+.bgp::after {
+  content: "";
+  position: absolute;
+  inset: -26%;
+  background-image:
+    repeating-radial-gradient(
+      circle at var(--bgp-x) var(--bgp-y),
+      var(--bgp-line) 0 1.1px,
+      transparent 1.1px var(--bgp-step)
+    ),
+    repeating-radial-gradient(
+      circle at calc(var(--bgp-x) + var(--bgp-shift)) calc(var(--bgp-y) + var(--bgp-shift)),
+      var(--bgp-line2) 0 1.1px,
+      transparent 1.1px calc(var(--bgp-step) * 0.93)
+    ),
+    repeating-conic-gradient(
+      from 0deg at var(--bgp-x) var(--bgp-y),
+      var(--bgp-ray) 0 0.28deg,
+      transparent 0.28deg var(--bgp-ray-gap)
+    );
+  transform: translate3d(0, 0, 0);
+  animation: bgp-drift var(--bgp-dur) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes bgp-drift {
+  from {
+    transform: translate3d(-1.1%, 0.9%, 0) rotate(-0.8deg) scale(1);
+  }
+  to {
+    transform: translate3d(1.1%, -0.9%, 0) rotate(0.8deg) scale(1.02);
+  }
+}
+
+@keyframes bgp-glow {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Off-screen (or JS-off) layers hold still. Declared AFTER the variants so a
+ * variant can never out-specify it by writing its own animation. */
+.bgp:not([data-bgp-run="true"])::after,
+.bgp:not([data-bgp-run="true"])::before {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgp::after,
+  .bgp::before {
+    animation: none;
+  }
+}
+
+/* ---- Per-section compositions (design width 1920) -------------------- */
+
+/* Course: rings sweep in from the right shoulder, behind the heading gap. */
+.bgp-course {
+  --bgp-x: 96%;
+  --bgp-y: 2%;
+  --bgp-step: 44px;
+  --bgp-shift: 16px;
+  --bgp-line: rgba(244, 211, 146, 0.2);
+  --bgp-ray: rgba(244, 211, 146, 0.07);
+  --bgp-ray-gap: 7deg;
+  --bgp-glow: rgba(244, 211, 146, 0.07);
+  --bgp-dur: 120s;
+}
+
+/* Details: a quiet halo around the calendar corner, under the light panel. */
+.bgp-details {
+  --bgp-x: 6%;
+  --bgp-y: 94%;
+  --bgp-step: 50px;
+  --bgp-glow: rgba(244, 211, 146, 0.06);
+  --bgp-dur: 140s;
+}
+
+/* Watch: a wide ring field entering from the right of the row list. */
+.bgp-watch {
+  --bgp-x: 106%;
+  --bgp-y: 42%;
+  --bgp-step: 58px;
+  --bgp-ray: rgba(244, 211, 146, 0.06);
+  --bgp-ray-gap: 10deg;
+  --bgp-dur: 150s;
+}
+
+/* Enroll: arcs rising behind the form card from below its centre. */
+.bgp-enroll {
+  --bgp-x: 50%;
+  --bgp-y: 128%;
+  --bgp-step: 40px;
+  --bgp-ray: rgba(244, 211, 146, 0.06);
+  --bgp-ray-gap: 8deg;
+  --bgp-dur: 130s;
+}
+
+/* FAQ: sparse rings at the left margin of the wide light panel. */
+.bgp-faq {
+  --bgp-x: 2%;
+  --bgp-y: 20%;
+  --bgp-step: 62px;
+  --bgp-line: rgba(244, 211, 146, 0.16);
+  --bgp-glow: rgba(244, 211, 146, 0.055);
+  --bgp-dur: 160s;
+}
+
+/* Reviews: ripples radiating from the quote, like sound from the words. */
+.bgp-reviews {
+  --bgp-x: 50%;
+  --bgp-y: 38%;
+  --bgp-step: 54px;
+  --bgp-ray: rgba(244, 211, 146, 0.06);
+  --bgp-ray-gap: 12deg;
+  --bgp-dur: 110s;
+}
+
+/* About: rings in the top band, above the portrait card; the layer repeats
+ * the section's rounded bottom so the art stops at the grey footer. */
+.bgp-about {
+  --bgp-x: 8%;
+  --bgp-y: 0%;
+  --bgp-step: 56px;
+  --bgp-dur: 170s;
+  border-bottom-left-radius: clamp(40px, 4.17vw, 80px);
+  border-bottom-right-radius: clamp(40px, 4.17vw, 80px);
+}
+
+/* Footer: the same engraving, in ink on the light grey (a security-paper
+ * watermark, faint enough to leave the copy crisp). */
+.bgp-footer {
+  --bgp-x: 88%;
+  --bgp-y: 6%;
+  --bgp-step: 48px;
+  --bgp-line: rgba(0, 0, 0, 0.08);
+  --bgp-line2: rgba(0, 0, 0, 0.05);
+  --bgp-ray: rgba(0, 0, 0, 0.035);
+  --bgp-ray-gap: 9deg;
+  --bgp-glow: rgba(0, 0, 0, 0.04);
+  --bgp-dur: 180s;
+  --bgp-soft: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 clamp(24px, 4%, 56px),
+    #000 calc(100% - clamp(24px, 4%, 56px)),
+    transparent 100%
+  );
+}

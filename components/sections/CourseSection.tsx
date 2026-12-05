@@ -1,5 +1,6 @@
 import Image from "next/image";
 import CourseCardRow from "@/components/CourseCardRow";
+import SectionPattern from "@/components/SectionPattern";
 
 /**
  * Section 2 — "What to expect from the course" (id="#course").
@@ -28,7 +29,8 @@ export default function CourseSection() {
       aria-labelledby="course-heading"
       className="relative bg-black pt-[clamp(44px,4.6vw,88px)] pb-[clamp(70px,11.2vw,215px)]"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-5">
+      <SectionPattern variant="course" />
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
         <div className="flex flex-col items-start gap-[clamp(24px,3vw,40px)] lg:flex-row lg:items-end lg:gap-[clamp(60px,6.77vw,130px)]">
           <h2
             id="course-heading"
@@ -65,7 +67,7 @@ export default function CourseSection() {
         </div>
       </div>
 
-      <div className="mt-[clamp(34px,3.44vw,66px)]">
+      <div className="relative z-10 mt-[clamp(34px,3.44vw,66px)]">
         <CourseCardRow />
       </div>
     </section>

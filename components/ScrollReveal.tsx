@@ -33,7 +33,12 @@ export default function ScrollReveal() {
     const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]")).filter(
       (el) => !inGroup(el),
     );
-    if (targets.length === 0 && groups.length === 0) return;
+    /* Decorative section backgrounds (components/SectionPattern.tsx): the art
+     * layer is the section's own box, so it needs no extra markup. It only
+     * animates while it is on screen — seven full-bleed gradient layers
+     * drifting below the fold is pure waste. */
+    const layers = Array.from(document.querySelectorAll<HTMLElement>("[data-bgp]"));
+    if (targets.length === 0 && groups.length === 0 && layers.length === 0) return;
 
     /**
      * Reveal one element and, once its transition is over, drop the
@@ -91,7 +96,25 @@ export default function ScrollReveal() {
     );
 
     [...targets, ...groups].forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+
+    /* Backgrounds run while any part of their section is near the viewport,
+     * and stop again once it leaves (both directions, unlike the reveals). */
+    const bgpObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          (entry.target as HTMLElement).dataset.bgpRun = entry.isIntersecting
+            ? "true"
+            : "false";
+        }
+      },
+      { threshold: 0, rootMargin: "0px 0px 25% 0px" },
+    );
+    layers.forEach((el) => bgpObserver.observe(el));
+
+    return () => {
+      observer.disconnect();
+      bgpObserver.disconnect();
+    };
   }, []);
 
   return null;

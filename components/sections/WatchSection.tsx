@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 
+import SectionPattern from "@/components/SectionPattern";
 import { watchRows, type WatchVideo } from "@/lib/watchRows";
 
 /**
@@ -142,7 +143,8 @@ export default function WatchSection() {
       aria-labelledby="watch-heading"
       className="relative bg-black pb-[clamp(60px,8.28vw,159px)]"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-5">
+      <SectionPattern variant="watch" />
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
         <h2 id="watch-heading" data-reveal className="font-display course-display text-gold uppercase">
           <span
             aria-hidden="true"
