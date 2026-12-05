@@ -44,6 +44,11 @@ import { watchRows, type WatchVideo } from "@/lib/watchRows";
  *   - `invisible` (not just opacity) while collapsed, so the hidden button is
  *     not reachable by keyboard; mobile keeps the plain row (the details column
  *     is md+ only, and touch has no hover).
+ *   - The glide is deliberately slow (900ms, Boss: 'আরো ধীরে ধীরে ভিডিওটা মাঝখানে
+ *     আসবে এবং বড় হবে, এবং সেকশনটার হাইটও আরো ধীরে ধীরে বাড়বে') and the ↗ playlist
+ *     arrow fades out once the row is expanded ('ডান পাশে থাকা উপরের দিকে কোনাকুনি
+ *     পয়েন্ট করা আইকনটা হোভার করার পর থাকবে না') — it keeps its box and margin
+ *     (that space is what clears the details panel) and stays visible while focused.
  */
 
 const CTA_LABEL = "Watch Now";
@@ -84,7 +89,7 @@ function Thumbnail({
   const box = (
     <span
       data-reveal="photo"
-      className={`block aspect-video w-full overflow-hidden rounded-[clamp(4px,0.42vw,8px)] bg-[#4f4f4f] duration-[520ms] motion-reduce:transition-none ${EASE} md:w-[clamp(120px,11.1vw,213px)] md:transition-[width] md:group-hover:w-[clamp(190px,15.6vw,300px)]`}
+      className={`watch-thumb block aspect-video w-full overflow-hidden rounded-[clamp(4px,0.42vw,8px)] bg-[#4f4f4f] md:w-[clamp(120px,11.1vw,213px)] md:group-hover:w-[clamp(190px,15.6vw,300px)]`}
     >
       {video.thumb ? (
         <Image
@@ -147,7 +152,7 @@ export default function WatchSection() {
                 className="group border-b border-gold/40 transition-colors duration-200 hover:bg-white/3"
               >
                 <div
-                  className={`relative flex flex-wrap items-center gap-x-[clamp(20px,3.13vw,60px)] gap-y-[clamp(16px,2.24vw,30px)] py-[clamp(28px,3.02vw,58px)] duration-[520ms] motion-reduce:transition-none ${EASE} md:pr-[clamp(0px,6.2vw,119px)] md:transition-[padding] md:group-hover:pr-0`}
+                  className={`relative flex flex-wrap items-center gap-x-[clamp(20px,3.13vw,60px)] gap-y-[clamp(16px,2.24vw,30px)] py-[clamp(28px,3.02vw,58px)] duration-[900ms] motion-reduce:transition-none ${EASE} md:pr-[clamp(0px,6.2vw,119px)] md:transition-[padding] md:group-hover:pr-0`}
                 >
                   {/* Gold circular icon */}
                   <span className="order-1 grid size-[clamp(46px,4.01vw,77px)] shrink-0 place-items-center rounded-full bg-gold md:-ml-[clamp(4px,0.885vw,17px)]">
@@ -166,7 +171,7 @@ export default function WatchSection() {
 
                   {/* Label — steps back to a small caption while the row expands */}
                   <span
-                    className={`order-2 flex-1 overflow-hidden font-body text-[clamp(20px,2.19vw,42px)] leading-none text-white duration-[520ms] motion-reduce:transition-none ${EASE} md:whitespace-nowrap md:text-ellipsis md:transition-[max-width,font-size,color,opacity] md:group-hover:max-w-[clamp(200px,11.5vw,220px)] md:group-hover:text-[clamp(17px,1.15vw,22px)] md:group-hover:opacity-0`}
+                    className={`order-2 flex-1 overflow-hidden font-body text-[clamp(20px,2.19vw,42px)] leading-none text-white duration-[900ms] motion-reduce:transition-none ${EASE} md:whitespace-nowrap md:text-ellipsis md:transition-[max-width,font-size,color,opacity] md:group-hover:max-w-[clamp(200px,11.5vw,220px)] md:group-hover:text-[clamp(17px,1.15vw,22px)] md:group-hover:opacity-0`}
                   >
                     {row.label}
                   </span>
@@ -190,12 +195,12 @@ export default function WatchSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${row.label} — watch the full playlist (opens on YouTube)`}
-                      className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:transition-[transform,margin] md:group-hover:mr-[clamp(170px,12vw,230px)]"
+                      className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:duration-[900ms] md:transition-[transform,margin,opacity] md:group-hover:mr-[clamp(170px,12vw,230px)] md:group-hover:pointer-events-none md:group-hover:opacity-0 md:focus:opacity-100"
                     >
                       <ArrowGlyph />
                     </a>
                   ) : (
-                    <span className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:transition-[transform,margin] md:group-hover:mr-[clamp(170px,12vw,230px)]">
+                    <span className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:duration-[900ms] md:transition-[transform,margin,opacity] md:group-hover:mr-[clamp(170px,12vw,230px)] md:group-hover:pointer-events-none md:group-hover:opacity-0">
                       <ArrowGlyph />
                     </span>
                   )}
@@ -206,10 +211,10 @@ export default function WatchSection() {
                       pull the thumbnails 60px left of the mockup). */}
                   <div
                     data-watch-details
-                    className="pointer-events-none hidden overflow-hidden duration-[520ms] motion-reduce:transition-none md:invisible md:absolute md:top-1/2 md:right-0 md:block md:w-[clamp(170px,12vw,230px)] md:-translate-y-1/2 md:transition-[visibility] md:group-hover:visible md:group-hover:pointer-events-auto"
+                    className="pointer-events-none hidden overflow-hidden duration-[900ms] motion-reduce:transition-none md:invisible md:absolute md:top-1/2 md:right-0 md:block md:w-[clamp(170px,12vw,230px)] md:-translate-y-1/2 md:transition-[visibility] md:group-hover:visible md:group-hover:pointer-events-auto"
                   >
                     <div
-                      className={`translate-x-6 opacity-0 duration-[520ms] delay-[120ms] motion-reduce:transition-none ${EASE} md:transition-[opacity,transform] md:group-hover:translate-x-0 md:group-hover:opacity-100`}
+                      className={`translate-x-6 opacity-0 duration-[900ms] delay-[180ms] motion-reduce:transition-none ${EASE} md:transition-[opacity,transform] md:group-hover:translate-x-0 md:group-hover:opacity-100`}
                     >
                       <span
                         aria-hidden="true"
