@@ -22,7 +22,33 @@ import { watchRows, type WatchVideo } from "@/lib/watchRows";
  * glyph for "Class Records" is an inline SVG (no plain play icon exists in the
  * icon set) and the ↗ arrow is the client's right-down.png used as a gold mask
  * (rotated to point up-right), so no glyph is redrawn.
+ *
+ * HOVER EXPANSION (desktop / md+, Boss Dec 2026: 'প্রতিটার উপর হোভার করলে
+ * ভিডিওগুলো মাঝখানে চলে আসবে এবং স্কেল আপ করবে। এবং ডান পাশে স্মুথলি ডিটেইল
+ * চলে আসবে। এবং একটা বাটন থাকবে। ওয়াচ নাউ ইত্যাদি এরকম নামে … সেকশনটাও
+ * স্মুথভাবে একটু বড় হয়ে যাবে। অর্থাৎ উচ্চতা বেড়ে যাবে'):
+ *   - ONE layout, every width animating together, so nothing jumps: the row's
+ *     right padding collapses to 0, the label steps down to a small caption,
+ *     the two thumbnails grow from clamp(120px,11.1vw,213px) to
+ *     clamp(200px,17.8vw,341px) (their 16:9 height follows, which is what makes
+ *     the row — and the section — grow smoothly), and a details column slides
+ *     in from the right edge.
+ *   - The details column carries the row's label as a small gold caption, a
+ *     factual "2 videos" line, and the Watch Now button; the in-row label fades
+ *     out as the caption arrives (so the same words are never shown twice),
+ *     and it stays in the DOM for screen readers while the caption is
+ *     aria-hidden. Nothing about this section's copy is invented.
+ *   - The button links to the playlist (or the first video) once the client's
+ *     URLs exist; until then it renders as an aria-disabled button — a visible,
+ *     honest placeholder rather than an invented link.
+ *   - `invisible` (not just opacity) while collapsed, so the hidden button is
+ *     not reachable by keyboard; mobile keeps the plain row (the details column
+ *     is md+ only, and touch has no hover).
  */
+
+const CTA_LABEL = "Watch Now";
+
+const EASE = "ease-[cubic-bezier(0.22,0.61,0.36,1)]";
 
 function PlayGlyph() {
   return (
@@ -41,6 +67,11 @@ function ArrowGlyph() {
   );
 }
 
+/** Where the hover details' button points: the playlist, else the first video. */
+function rowTarget(row: { playlistUrl: string; videos: WatchVideo[] }): string {
+  return row.playlistUrl || row.videos.find((v) => v.url)?.url || "";
+}
+
 function Thumbnail({
   video,
   label,
@@ -53,7 +84,7 @@ function Thumbnail({
   const box = (
     <span
       data-reveal="photo"
-      className="block aspect-video w-full overflow-hidden rounded-[clamp(4px,0.42vw,8px)] bg-[#4f4f4f] md:w-[clamp(120px,11.1vw,213px)]"
+      className={`block aspect-video w-full overflow-hidden rounded-[clamp(4px,0.42vw,8px)] bg-[#4f4f4f] duration-[520ms] motion-reduce:transition-none ${EASE} md:w-[clamp(120px,11.1vw,213px)] md:transition-[width] md:group-hover:w-[clamp(190px,15.6vw,300px)]`}
     >
       {video.thumb ? (
         <Image
@@ -61,7 +92,7 @@ function Thumbnail({
           alt=""
           width={1280}
           height={720}
-          sizes="(min-width: 768px) 213px, 45vw"
+          sizes="(min-width: 768px) 341px, 45vw"
           className="h-full w-full object-cover"
         />
       ) : null}
@@ -106,60 +137,114 @@ export default function WatchSection() {
         </h2>
 
         <ul className="mt-[clamp(24px,2.34vw,45px)]">
-          {watchRows.map((row, index) => (
-            <li
-              key={row.label}
-              data-reveal
-              style={{ "--reveal-delay": `${index * 90}ms` } as CSSProperties}
-              className="group border-b border-gold/40 transition-colors duration-200 hover:bg-white/3"
-            >
-              <div className="flex flex-wrap items-center gap-x-[clamp(20px,3.13vw,60px)] gap-y-[clamp(16px,2.24vw,30px)] py-[clamp(28px,3.02vw,58px)] md:pr-[clamp(0px,6.2vw,119px)]">
-                {/* Gold circular icon */}
-                <span className="order-1 grid size-[clamp(46px,4.01vw,77px)] shrink-0 place-items-center rounded-full bg-gold md:-ml-[clamp(4px,0.885vw,17px)]">
-                  {row.icon === "inline-play" ? (
-                    <PlayGlyph />
-                  ) : (
-                    <Image
-                      src={row.icon}
-                      alt=""
-                      width={512}
-                      height={512}
-                      className="h-[52%] w-[52%] object-contain"
-                    />
-                  )}
-                </span>
-
-                {/* Label */}
-                <span className="order-2 flex-1 font-body text-[clamp(20px,2.19vw,42px)] leading-none text-white">
-                  {row.label}
-                </span>
-
-                {/* Two 16:9 thumbnails */}
-                <div className="order-4 flex w-full gap-[clamp(12px,2.26vw,27px)] md:order-3 md:w-auto">
-                  {row.videos.map((video, i) => (
-                    <Thumbnail key={i} video={video} label={row.label} index={i + 1} />
-                  ))}
-                </div>
-
-                {/* ↗ arrow → playlist */}
-                {row.playlistUrl ? (
-                  <a
-                    href={row.playlistUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${row.label} — watch the full playlist (opens on YouTube)`}
-                    className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:order-4 md:ml-[clamp(0px,1.82vw,35px)]"
-                  >
-                    <ArrowGlyph />
-                  </a>
-                ) : (
-                  <span className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:order-4 md:ml-[clamp(0px,1.82vw,35px)]">
-                    <ArrowGlyph />
+          {watchRows.map((row, index) => {
+            const target = rowTarget(row);
+            return (
+              <li
+                key={row.label}
+                data-reveal
+                style={{ "--reveal-delay": `${index * 90}ms` } as CSSProperties}
+                className="group border-b border-gold/40 transition-colors duration-200 hover:bg-white/3"
+              >
+                <div
+                  className={`relative flex flex-wrap items-center gap-x-[clamp(20px,3.13vw,60px)] gap-y-[clamp(16px,2.24vw,30px)] py-[clamp(28px,3.02vw,58px)] duration-[520ms] motion-reduce:transition-none ${EASE} md:pr-[clamp(0px,6.2vw,119px)] md:transition-[padding] md:group-hover:pr-0`}
+                >
+                  {/* Gold circular icon */}
+                  <span className="order-1 grid size-[clamp(46px,4.01vw,77px)] shrink-0 place-items-center rounded-full bg-gold md:-ml-[clamp(4px,0.885vw,17px)]">
+                    {row.icon === "inline-play" ? (
+                      <PlayGlyph />
+                    ) : (
+                      <Image
+                        src={row.icon}
+                        alt=""
+                        width={512}
+                        height={512}
+                        className="h-[52%] w-[52%] object-contain"
+                      />
+                    )}
                   </span>
-                )}
-              </div>
-            </li>
-          ))}
+
+                  {/* Label — steps back to a small caption while the row expands */}
+                  <span
+                    className={`order-2 flex-1 overflow-hidden font-body text-[clamp(20px,2.19vw,42px)] leading-none text-white duration-[520ms] motion-reduce:transition-none ${EASE} md:whitespace-nowrap md:text-ellipsis md:transition-[max-width,font-size,color,opacity] md:group-hover:max-w-[clamp(200px,11.5vw,220px)] md:group-hover:text-[clamp(17px,1.15vw,22px)] md:group-hover:opacity-0`}
+                  >
+                    {row.label}
+                  </span>
+
+                  {/* Two 16:9 thumbnails — scale up (and the row grows with them).
+                      `md:mx-auto` is what makes them land in the middle: while the
+                      label is flex-1 it eats all the free space, so the auto
+                      margins resolve to 0 and the row keeps the mockup's layout;
+                      once the label caps itself on hover the free space appears
+                      and the two videos centre themselves in it. */}
+                  <div className="order-4 flex w-full gap-[clamp(12px,2.26vw,27px)] md:order-3 md:mx-auto md:w-auto">
+                    {row.videos.map((video, i) => (
+                      <Thumbnail key={i} video={video} label={row.label} index={i + 1} />
+                    ))}
+                  </div>
+
+                  {/* ↗ arrow → playlist (clears the hover details panel) */}
+                  {row.playlistUrl ? (
+                    <a
+                      href={row.playlistUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${row.label} — watch the full playlist (opens on YouTube)`}
+                      className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:transition-[transform,margin] md:group-hover:mr-[clamp(170px,12vw,230px)]"
+                    >
+                      <ArrowGlyph />
+                    </a>
+                  ) : (
+                    <span className="order-3 size-[clamp(20px,1.46vw,28px)] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:order-4 md:ml-[clamp(0px,1.82vw,35px)] md:transition-[transform,margin] md:group-hover:mr-[clamp(170px,12vw,230px)]">
+                      <ArrowGlyph />
+                    </span>
+                  )}
+
+                  {/* Hover details + Watch Now — slides in from the right (md+).
+                      Absolutely positioned so it takes no flow space at rest
+                      (a 0-width flex item would still eat the row's gap and
+                      pull the thumbnails 60px left of the mockup). */}
+                  <div
+                    data-watch-details
+                    className="pointer-events-none hidden overflow-hidden duration-[520ms] motion-reduce:transition-none md:invisible md:absolute md:top-1/2 md:right-0 md:block md:w-[clamp(170px,12vw,230px)] md:-translate-y-1/2 md:transition-[visibility] md:group-hover:visible md:group-hover:pointer-events-auto"
+                  >
+                    <div
+                      className={`translate-x-6 opacity-0 duration-[520ms] delay-[120ms] motion-reduce:transition-none ${EASE} md:transition-[opacity,transform] md:group-hover:translate-x-0 md:group-hover:opacity-100`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="block font-body text-[clamp(12px,0.73vw,14px)] tracking-[0.16em] text-gold/80 uppercase"
+                      >
+                        {row.label}
+                      </span>
+                      <span className="mt-[clamp(6px,0.63vw,12px)] block font-body text-[clamp(13px,0.83vw,16px)] leading-snug text-white/60">
+                        {row.videos.length} videos
+                      </span>
+                      {target ? (
+                        <a
+                          href={target}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-[clamp(12px,1.25vw,24px)] inline-flex h-[clamp(34px,2.4vw,46px)] items-center justify-center rounded-full bg-gold px-[clamp(16px,1.88vw,36px)] font-body text-[clamp(13px,1.04vw,20px)] font-medium text-charcoal transition-colors hover:bg-gold-deep"
+                        >
+                          {CTA_LABEL}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-disabled="true"
+                          title="The client's YouTube links are not in yet — this becomes a real link when they are."
+                          className="mt-[clamp(12px,1.25vw,24px)] inline-flex h-[clamp(34px,2.4vw,46px)] cursor-default items-center justify-center rounded-full bg-gold px-[clamp(16px,1.88vw,36px)] font-body text-[clamp(13px,1.04vw,20px)] font-medium text-charcoal opacity-90"
+                        >
+                          {CTA_LABEL}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
