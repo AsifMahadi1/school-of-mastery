@@ -149,9 +149,11 @@ export default function SiteFooter() {
             </div>
           </div>
 
-          {/* `self-end` (phones) right-aligns the button; md:self-auto hands the md
-              placement back to the parent's md:items-start + md:ml-auto. */}
-          <BackToTop className="self-end md:mt-[clamp(50px,5.81vw,111.5px)] md:mr-[4.2%] md:ml-auto md:self-auto" />
+          {/* `self-end` (phones) right-aligns the button, with a little right margin
+              (Boss: 'মোবাইল ভার্সনে scroll up বাটনটা আরেকটু বাম দিকে আসবে');
+              md:self-auto hands the md placement back to the parent's
+              md:items-start + md:ml-auto, and md:mr restores the design's 4.2%. */}
+          <BackToTop className="mr-[clamp(12px,5vw,24px)] self-end md:mt-[clamp(50px,5.81vw,111.5px)] md:mr-[4.2%] md:ml-auto md:self-auto" />
         </div>
 
         <hr className="mt-[clamp(24px,2.29vw,44px)] border-t-2 border-[#a9a9a9]" />
