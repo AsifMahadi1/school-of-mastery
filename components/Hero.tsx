@@ -7,17 +7,19 @@ import { siteConfig } from "@/lib/siteConfig";
 /**
  * Spotlight geometry (design values at the 1920px design width).
  *
- * The radius is the mockup's 170px at 1920 and scales DOWN with the viewport,
- * because the hero image is `object-cover`: on a narrow screen the same circle
- * covers a much larger slice of the picture, so a fixed 170px reads as an
- * oversized blob on a phone and as a small dot on a wide monitor. The clamp
- * floor keeps it a comfortable size to move a finger over on small devices
- * (Boss: 'ছোট ডিভাইসে ছোট এবং বড় ডিভাইসের বড়'). Recomputed on every pointer
- * move, so a window resize is picked up without any listener.
+ * The radius started at the mockup's 170px at 1920 and scales DOWN with the
+ * viewport, because the hero image is `object-cover`: on a narrow screen the same
+ * circle covers a much larger slice of the picture, so a fixed radius reads as an
+ * oversized blob on a phone and as a small dot on a wide monitor. Boss asked for
+ * a bigger circle on DESKTOP (Dec 2026: 'সেই সার্কেলটা ডেক্সটপের জন্য আরেকটু বড়
+ * করতে হবে'), so the design value is now 210px (= 420px across, up from 340) —
+ * measured as a 288 → ~356px solid-core span at 1920 — while the touch floor
+ * stays 84px so small devices are untouched ('ছোট ডিভাইসে ছোট').
+ * Recomputed on every pointer move, so a resize needs no listener.
  */
-const SPOT_RADIUS_MAX = 170;
+const SPOT_RADIUS_MAX = 210;
 const SPOT_RADIUS_MIN = 84;
-const SPOT_RADIUS_VW = 170 / 1920;
+const SPOT_RADIUS_VW = 210 / 1920;
 
 function spotRadius(): number {
   const vw = typeof window === "undefined" ? 1920 : window.innerWidth;
