@@ -9,6 +9,13 @@ import FaqPanel from "@/components/FaqPanel";
  * big light-grey panel that holds the tab pills, the question accordion and the
  * "Got more questions?" card.
  *
+ * BOTTOM SPACING: the section's own bottom padding is the single knob for the gap
+ * between the FAQ content and the student-reviews section that follows it (the
+ * reviews section adds its own top padding). The design's 215px @1920 rendered as
+ * a 288px ink gap; Boss asked for it reduced (Dec 2026: 'questions asked
+ * frequently এই সেকশন এবং স্টুডেন্ট রিভিউ সেকশনের মাঝেও গ্যাপ কমাতে হবে'), so it
+ * is now clamp(40px, 5.83vw, 112px) → ~185px @1920, ~139px @1440, ~81px @390.
+ *
  * Measured at 1920 (the design width): heading 33px with a 40px baseline
  * distance, its two lines 389px and 651px wide (needs +0.02em tracking); the
  * script's ink is 188px wide and starts 76px left of the heading; the heading's
@@ -26,7 +33,7 @@ export default function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="relative bg-black pt-[clamp(60px,5.6vw,107.5px)] pb-[clamp(80px,11.2vw,215px)]"
+      className="relative bg-black pt-[clamp(60px,5.6vw,107.5px)] pb-[clamp(40px,5.83vw,112px)]"
     >
       <div className="mx-auto w-full max-w-[1663px] px-5">
         <h2
