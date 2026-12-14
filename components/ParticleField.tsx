@@ -35,7 +35,8 @@ type Dot = { x: number; y: number; vx: number; vy: number; r: number };
 const GOLD: [number, number, number] = [244, 211, 146];
 const LINK = 140; // px — beyond this, two dots are not joined
 const MAX_SPEED = 0.16; // px/frame at 40fps ≈ 6px/s: slow enough to read as calm
-const REPEL = 104; // pointer influence radius (px)
+const REPEL = 150; // pointer influence radius (px)
+const REPEL_PUSH = 3.2; // px/frame at the pointer centre, fading to 0 at REPEL
 
 export default function ParticleField({
   density = 1,
@@ -143,8 +144,12 @@ export default function ParticleField({
           const dy = dot.y - pointer.y;
           const d = Math.hypot(dx, dy);
           if (d < REPEL && d > 0.01) {
-            dot.x += (dx / d) * 1.2;
-            dot.y += (dy / d) * 1.2;
+            // Push hardest under the cursor and fade to nothing at the edge of
+            // the radius, so the mesh visibly parts instead of shivering: at
+            // 40fps this clears a ~150px disc in well under a second.
+            const push = ((1 - d / REPEL) * REPEL_PUSH + 0.35);
+            dot.x += (dx / d) * push;
+            dot.y += (dy / d) * push;
           }
         }
       }
