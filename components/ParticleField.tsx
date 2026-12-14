@@ -31,16 +31,15 @@ type ParticleFieldProps = {
 };
 
 type Dot = { x: number; y: number; vx: number; vy: number; r: number };
-type Edge = { a: number; b: number };
 
 const GOLD: [number, number, number] = [244, 211, 146];
-const LINK = 132; // px — beyond this, two dots are not joined
+const LINK = 140; // px — beyond this, two dots are not joined
 const MAX_SPEED = 0.16; // px/frame at 40fps ≈ 6px/s: slow enough to read as calm
 const REPEL = 104; // pointer influence radius (px)
 
 export default function ParticleField({
   density = 1,
-  strength = 0.62,
+  strength = 0.95,
   className = "",
 }: ParticleFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -56,7 +55,6 @@ export default function ParticleField({
     const pointer = { x: -9999, y: -9999, active: false };
 
     let dots: Dot[] = [];
-    let edges: Edge[] = [];
     let width = 0;
     let height = 0;
     let frame = 0;
@@ -77,52 +75,40 @@ export default function ParticleField({
     const build = () => {
       fit();
       const count = Math.round(
-        Math.max(18, Math.min(96, ((width * height) / 26000) * density)),
+        Math.max(24, Math.min(140, ((width * height) / 14000) * density)),
       );
       dots = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * MAX_SPEED * 2,
         vy: (Math.random() - 0.5) * MAX_SPEED * 2,
-        r: 0.9 + Math.random() * 1.5,
+        r: 1.1 + Math.random() * 1.7,
       }));
 
-      // Edges are computed once per resize: nearest neighbours only, so the
-      // page never draws an O(n²) wall of lines.
-      const seen = new Set<string>();
-      edges = [];
-      dots.forEach((dot, i) => {
-        const near = dots
-          .map((other, j) => ({ j, d: (dot.x - other.x) ** 2 + (dot.y - other.y) ** 2 }))
-          .filter((o) => o.j !== i)
-          .sort((a, b) => a.d - b.d)
-          .slice(0, 2);
-        for (const { j, d } of near) {
-          if (Math.sqrt(d) > LINK) continue;
-          const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          edges.push({ a: i, b: j });
-        }
-      });
     };
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
-      ctx.lineWidth = 1;
-      for (const { a, b } of edges) {
-        const p = dots[a];
-        const q = dots[b];
-        const d = Math.hypot(p.x - q.x, p.y - q.y);
-        if (d > LINK) continue; // the dots drifted apart since `build`
-        ctx.strokeStyle = `rgba(${GOLD[0]}, ${GOLD[1]}, ${GOLD[2]}, ${(
-          (1 - d / LINK) * strength * 0.42
-        ).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(q.x, q.y);
-        ctx.stroke();
+      // Every pair inside LINK is joined (constellation style, as in the demo
+      // page) — at ~40-70 dots per section that is a few hundred segments, not
+      // a wall of lines, and it closes the mesh the nearest-2 version left with
+      // holes ('সংযোগকারী দাগগুলো বোঝা যাচ্ছেনা').
+      ctx.lineWidth = 1.15;
+      for (let i = 0; i < dots.length; i++) {
+        const p = dots[i];
+        for (let j = i + 1; j < dots.length; j++) {
+          const q = dots[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d > LINK) continue;
+          ctx.strokeStyle = `rgba(${GOLD[0]}, ${GOLD[1]}, ${GOLD[2]}, ${(
+            (1 - d / LINK) * strength * 0.8
+          ).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
       }
 
       for (const dot of dots) {
