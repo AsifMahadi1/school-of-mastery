@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import ParticleField from "@/components/ParticleField";
 
 /**
  * Section 3 — "Date, Time & Other Details" (id="#details").
@@ -49,7 +50,8 @@ export default function DetailsSection() {
       aria-labelledby="details-heading"
       className="relative bg-black pt-[clamp(72px,5.73vw,110px)] pb-[clamp(80px,11.2vw,215px)]"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-5">
+      <ParticleField />
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
         {/* Script + gold heading — above the panel, aligned with the chip grid */}
         <h2
           id="details-heading"

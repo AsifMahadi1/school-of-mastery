@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import AboutTabs from "@/components/AboutTabs";
+import ParticleField from "@/components/ParticleField";
 
 /**
  * Section 8a — About the instructor (id="#about").
@@ -27,7 +28,8 @@ export default function AboutSection() {
       aria-labelledby="about-heading"
       className="relative z-10 rounded-b-[clamp(40px,4.17vw,80px)] bg-black pt-[clamp(60px,6.12vw,117.5px)] pb-[clamp(80px,12.55vw,241px)]"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-5">
+      <ParticleField className="rounded-b-[clamp(40px,4.17vw,80px)]" />
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
         <h2
           id="about-heading"
           data-reveal

@@ -1,4 +1,5 @@
 import EnrollForm from "@/components/EnrollForm";
+import ParticleField from "@/components/ParticleField";
 
 /**
  * Section 5 — enrollment (id="#enroll").
@@ -23,7 +24,8 @@ export default function EnrollSection() {
       aria-labelledby="enroll-heading"
       className="relative bg-black pb-[clamp(40px,5.83vw,112px)]"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-5">
+      <ParticleField />
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
         <div className="mx-auto w-full max-w-[928px]">
           <h2 id="enroll-heading" data-reveal className="font-display course-display text-gold uppercase">
             <span

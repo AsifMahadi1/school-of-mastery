@@ -1,4 +1,5 @@
 import FaqPanel from "@/components/FaqPanel";
+import ParticleField from "@/components/ParticleField";
 
 /**
  * Section 6 — FAQ (id="#faq").
@@ -35,7 +36,8 @@ export default function FaqSection() {
       aria-labelledby="faq-heading"
       className="relative bg-black pt-[clamp(60px,5.6vw,107.5px)] pb-[clamp(40px,5.83vw,112px)]"
     >
-      <div className="mx-auto w-full max-w-[1663px] px-5">
+      <ParticleField />
+      <div className="relative z-10 mx-auto w-full max-w-[1663px] px-5">
         <h2
           id="faq-heading"
           data-reveal

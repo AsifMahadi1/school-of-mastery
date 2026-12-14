@@ -1,4 +1,5 @@
 import ReviewsCarousel from "@/components/ReviewsCarousel";
+import ParticleField from "@/components/ParticleField";
 
 /**
  * Section 7 — student reviews (id="#reviews").
@@ -46,7 +47,8 @@ export default function ReviewsSection() {
       aria-labelledby="reviews-heading"
       className="relative bg-black pt-[clamp(40px,3.72vw,71.5px)] pb-[clamp(80px,11.2vw,215px)]"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-5">
+      <ParticleField />
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
         <div className="mx-auto w-full max-w-[1281px]">
           <h2
             id="reviews-heading"
