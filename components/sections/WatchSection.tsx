@@ -165,7 +165,7 @@ export default function WatchSection() {
                 key={row.label}
                 data-reveal
                 style={{ "--reveal-delay": `${index * 90}ms` } as CSSProperties}
-                className="group border-b border-gold/40 transition-colors duration-200 hover:bg-white/3"
+                className="group border-b border-gold/40"
               >
                 <div
                   className={`relative flex flex-wrap items-center gap-x-[clamp(20px,3.13vw,60px)] gap-y-[clamp(16px,2.24vw,30px)] py-[clamp(28px,3.02vw,58px)] duration-[1000ms] motion-reduce:transition-none ${EASE} md:pr-[clamp(0px,6.2vw,119px)] md:transition-[padding] md:group-hover:pr-0`}
