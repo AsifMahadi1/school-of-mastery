@@ -243,6 +243,9 @@ button:focus-visible,
   overflow-y: hidden;
   padding: var(--cards-gutter) 0;
   margin-block: calc(var(--cards-gutter) * -1);
+  /* Snap to the card's start INSIDE the gutter, otherwise a snap lands the
+     card flush on the clip edge and its scaled corner gets shaved off. */
+  scroll-padding-inline: var(--cards-gutter);
   scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
