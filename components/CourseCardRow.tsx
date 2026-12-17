@@ -232,13 +232,13 @@ export default function CourseCardRow() {
       {/* Desktop-only paging arrows. Boss: two buttons under the cards on
           desktop for stepping left/right; mobile shows the cards stacked in
           one column, so there is nothing to page through and they stay off. */}
-      <div className="marquee-column mt-[clamp(20px,1.7vw,34px)] hidden justify-start gap-[clamp(8px,0.66vw,12px)] lg:flex">
+      <div className="marquee-column mt-[clamp(22px,1.9vw,38px)] hidden justify-center gap-[clamp(10px,0.9vw,16px)] lg:flex">
         <button
           type="button"
           onClick={() => stepRow(-1)}
           disabled={atStart}
           aria-label="Previous course cards"
-          className="grid size-[clamp(38px,2.36vw,45px)] place-items-center rounded-full border border-white/30 text-white transition-colors duration-200 hover:border-gold hover:bg-gold hover:text-charcoal disabled:pointer-events-none disabled:opacity-30"
+          className="grid size-[clamp(48px,3.2vw,60px)] place-items-center rounded-full border border-white/30 text-white transition-colors duration-200 hover:border-gold hover:bg-gold hover:text-charcoal disabled:pointer-events-none disabled:opacity-30"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[45%]" fill="none">
             <path
@@ -255,7 +255,7 @@ export default function CourseCardRow() {
           onClick={() => stepRow(1)}
           disabled={atEnd}
           aria-label="Next course cards"
-          className="grid size-[clamp(38px,2.36vw,45px)] place-items-center rounded-full border border-white/30 text-white transition-colors duration-200 hover:border-gold hover:bg-gold hover:text-charcoal disabled:pointer-events-none disabled:opacity-30"
+          className="grid size-[clamp(48px,3.2vw,60px)] place-items-center rounded-full border border-white/30 text-white transition-colors duration-200 hover:border-gold hover:bg-gold hover:text-charcoal disabled:pointer-events-none disabled:opacity-30"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[45%]" fill="none">
             <path
