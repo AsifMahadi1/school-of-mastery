@@ -44,7 +44,7 @@ export const siteConfig = {
   navLinks: [
     { label: "Welcome", href: "#welcome" },
     { label: "Course", href: "#course" },
-    { label: "FAQs", href: "#faq" },
+    { label: "FAQ", href: "#faq" },
     { label: "Reviews", href: "#reviews" },
     { label: "About", href: "#about" },
   ] as NavLink[],
