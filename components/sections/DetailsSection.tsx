@@ -31,9 +31,10 @@ import ParticleField from "@/components/ParticleField";
 
 const details = [
   /* Discord is the platform the classes run on, so this chip is the Discord
-   * glyph — Boss's own svgrepo file, in Discord's blurple (he asked for this
-   * icon and for the recoloured black copy to go). */
-  { label: "Fully Online", icon: "/icons/discord-icon-svgrepo-com.svg" },
+   * glyph — the line-art svgrepo file Boss sent (public/icons/discord-line.svg),
+   * which matches this set's black outlines. The blurple brand mark stays in
+   * the footer, where colour is wanted. */
+  { label: "Fully Online", icon: "/icons/discord-line.svg" },
   { label: "Sun to Wed", icon: "/icons/calendar.png" },
   { label: "01 Month", icon: "/icons/hourglass.png" },
   { label: "09 to 11 PM", icon: "/icons/alarm.png" },
