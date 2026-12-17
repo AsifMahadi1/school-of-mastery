@@ -30,12 +30,10 @@ import ParticleField from "@/components/ParticleField";
  */
 
 const details = [
-  /* Discord is the platform the classes run on, so the mockup's chip really is
-   * the Discord glyph — it just has to be black like the rest of the set
-   * (Boss: 'সবার প্রথম যে আইকন টা ছিলো সেটাকেই কালো করে দাও'). discord-black.svg
-   * is the same artwork as discord-icon-svgrepo-com.svg with fill #000; the
-   * colourful original stays where the brand colour is wanted (the footer). */
-  { label: "Fully Online", icon: "/icons/discord-black.svg" },
+  /* Discord is the platform the classes run on, so this chip is the Discord
+   * glyph — Boss's own svgrepo file, in Discord's blurple (he asked for this
+   * icon and for the recoloured black copy to go). */
+  { label: "Fully Online", icon: "/icons/discord-icon-svgrepo-com.svg" },
   { label: "Sun to Wed", icon: "/icons/calendar.png" },
   { label: "01 Month", icon: "/icons/hourglass.png" },
   { label: "09 to 11 PM", icon: "/icons/alarm.png" },
