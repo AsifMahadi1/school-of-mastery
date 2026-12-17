@@ -418,9 +418,13 @@ export default function Hero() {
               <br />
               OF MASTERY
             </h1>
-            <div
+            {/* Tagline pill — same interactive treatment as the navbar's
+                Enroll Now button (gold → gold-deep hover) and, like it,
+                links to the enrollment form. */}
+            <a
+              href={siteConfig.enrollHref}
               data-reveal="pop"
-              className="mt-[clamp(4px,0.42vw,8px)] flex w-full min-h-[clamp(46px,3.07vw,59px)] items-center justify-center gap-[clamp(10px,1.35vw,26px)] rounded-full bg-gold px-4 py-2 [--reveal-delay:180ms] lg:h-[clamp(46px,3.07vw,59px)] lg:py-0"
+              className="mt-[clamp(4px,0.42vw,8px)] flex w-full min-h-[clamp(46px,3.07vw,59px)] items-center justify-center gap-[clamp(10px,1.35vw,26px)] rounded-full bg-gold px-4 py-2 transition-colors duration-300 hover:bg-gold-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold [--reveal-delay:180ms] lg:h-[clamp(46px,3.07vw,59px)] lg:py-0"
             >
               <span className="font-body text-center text-[clamp(15px,1.365vw,26.25px)] leading-tight font-medium text-charcoal">
                 {siteConfig.tagline}
@@ -432,7 +436,7 @@ export default function Hero() {
                 height={512}
                 className="h-[clamp(24px,2.86vw,55px)] w-auto shrink-0 object-contain"
               />
-            </div>
+            </a>
           </div>
 
           {/* Video controls — same row as the pill on desktop, below it on mobile.
