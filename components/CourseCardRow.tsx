@@ -193,7 +193,7 @@ export default function CourseCardRow() {
               style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties}
               className="w-full lg:w-[clamp(280px,17.45vw,335px)] lg:shrink-0"
             >
-            <article className="group flex h-[clamp(300px,17.7vw,340px)] flex-col justify-between rounded-[clamp(16px,1.04vw,20px)] bg-white px-[clamp(24px,1.875vw,36px)] pt-[clamp(20px,1.35vw,26px)] pb-[clamp(34px,2.3vw,44px)] transition-[transform,box-shadow] duration-300 ease-out hover:scale-[1.025] hover:shadow-[0_26px_55px_-18px_rgba(0,0,0,0.72)] motion-reduce:transition-none motion-reduce:hover:scale-100">
+            <article className="group flex h-[clamp(300px,17.7vw,340px)] flex-col justify-between rounded-[clamp(16px,1.04vw,20px)] bg-white px-[clamp(24px,1.875vw,36px)] pt-[clamp(20px,1.35vw,26px)] pb-[clamp(34px,2.3vw,44px)] transition-[transform,box-shadow] duration-[650ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] hover:scale-[1.025] hover:shadow-[0_26px_55px_-18px_rgba(0,0,0,0.72)] motion-reduce:transition-none motion-reduce:hover:scale-100">
               <div className="flex items-center justify-between gap-3">
                 <span className="grid size-[clamp(39px,2.45vw,47px)] shrink-0 place-items-center rounded-full bg-gold">
                   {card.glyph ? (
@@ -217,7 +217,7 @@ export default function CourseCardRow() {
 
               {/* Boss: on hover the copy grows a touch instead of the card
                   jumping up (the lift was getting clipped by the scroller). */}
-              <div className="origin-bottom-left transition-transform duration-300 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+              <div className="origin-bottom-left transition-transform duration-[650ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
                 <h3 className="font-body text-[clamp(21px,1.2vw,23.25px)] leading-[1.15] font-bold text-charcoal">
                   {card.title}
                 </h3>
