@@ -23,8 +23,8 @@ import { siteConfig } from "@/lib/siteConfig";
  * lib/ocr.ts. That check is advisory: it never blocks the submit button.
  */
 
-/** The footnote's link — the design points at discord.com. */
-const DISCORD_URL = "https://discord.com";
+/** The footnote's link — the client's own Discord invite. */
+const DISCORD_URL = siteConfig.discordUrl;
 
 type Values = {
   fullName: string;

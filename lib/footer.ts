@@ -16,7 +16,17 @@ export const footerService = {
   ctaHref: siteConfig.discordUrl,
 };
 
-export const footerSocialIcons = [
+/** Explicit shape: siteConfig is `as const`, so without this annotation the
+ *  all-links-set array narrows to a literal type and the "no link yet" branch
+ *  in SiteFooter becomes \`never\`. */
+export type FooterSocialIcon = {
+  label: string;
+  href: string;
+  icon: string;
+  iconClass: string;
+};
+
+export const footerSocialIcons: FooterSocialIcon[] = [
   // The supplied icon files carry different amounts of built-in padding, so each
   // gets the scale that reproduces the design's ink size inside the 37px circle
   // (design inks: Discord 25×19, YouTube 24×17, Facebook 14×26).
@@ -38,9 +48,10 @@ export const footerContact = {
   heading: "Contact Us",
   items: [
     { label: siteConfig.phone, href: siteConfig.phoneHref },
+    { label: "WhatsApp", href: siteConfig.whatsappUrl },
+    { label: siteConfig.email, href: siteConfig.emailHref },
     { label: "Facebook", href: siteConfig.facebookUrl },
     { label: "YouTube", href: siteConfig.youtubeUrl },
-    { label: "Instagram", href: siteConfig.instagramUrl },
     { label: "Discord", href: siteConfig.discordUrl },
   ],
 };
