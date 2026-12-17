@@ -232,14 +232,28 @@ button:focus-visible,
  * স্ক্রল করে একেবারে শুরুতে চলে যাবে'). Hard edges, no fade, content column.
  * ------------------------------------------------------------------ */
 .course-cards {
+  /* Transparent gutter around the row: the hovered card scales a little, and a
+     scroll container always clips (overflow-y can't stay visible next to
+     overflow-x:auto), so the room has to live inside it. The negative margins
+     below cancel the gutter, so the cards still sit exactly on the container
+     edge — they are not pushed inwards. */
+  --cards-gutter: clamp(6px, 0.6vw, 10px);
   display: block;
   overflow-x: auto;
   overflow-y: hidden;
+  padding: var(--cards-gutter) 0;
+  margin-block: calc(var(--cards-gutter) * -1);
   scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+.course-cards.marquee-column {
+  padding-inline: var(--cards-gutter);
+  margin-left: calc(max(20px, calc((100% - 1440px) / 2 + 20px)) - var(--cards-gutter));
+  margin-right: calc(max(20px, calc((100% - 1440px) / 2 + 20px)) - var(--cards-gutter));
 }
 
 .course-cards::-webkit-scrollbar {
