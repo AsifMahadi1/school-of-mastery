@@ -46,10 +46,21 @@ export default function CourseCardRow() {
   const [hovered, setHovered] = useState(false);
   const [cooldown, setCooldown] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(true);
 
   /** Nothing to step through when the cards nearly fill the column. */
   const canStep = stepWidth > 0 && travel > stepWidth * MIN_TRAVEL_RATIO;
   const resting = offscreen || hovered || cooldown || reducedMotion || !canStep;
+
+  /** Disable the arrow that points past the row's ends. */
+  const syncEdges = useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    setAtStart(scroller.scrollLeft <= 2);
+    setAtEnd(scroller.scrollLeft >= max - 2);
+  }, []);
 
   /* ------------------------------------------------------------------ *
    * Measure one step (card + gap) and the row's real travel.
@@ -65,12 +76,13 @@ export default function CourseCardRow() {
       const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
       setStepWidth(card.offsetWidth + gap);
       setTravel(scroller.scrollWidth - scroller.clientWidth);
+      syncEdges();
     };
 
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, []);
+  }, [syncEdges]);
 
   /* ------------------------------------------------------------------ *
    * Reduced motion: never advance on its own; the row stays a scroller.
@@ -116,6 +128,23 @@ export default function CourseCardRow() {
   );
 
   /* ------------------------------------------------------------------ *
+   * Desktop arrow buttons: one card per press (clamped to the row's
+   * ends), and the autoplay takes the same pause as any manual move.
+   * ------------------------------------------------------------------ */
+  const stepRow = useCallback(
+    (direction: 1 | -1) => {
+      const scroller = scrollerRef.current;
+      if (!scroller) return;
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      const by = stepWidth > 0 ? stepWidth : scroller.clientWidth;
+      const target = Math.min(max, Math.max(0, scroller.scrollLeft + direction * by));
+      scroller.scrollTo({ left: target, behavior: reducedMotion ? "auto" : "smooth" });
+      pauseForInteraction();
+    },
+    [stepWidth, reducedMotion, pauseForInteraction],
+  );
+
+  /* ------------------------------------------------------------------ *
    * The step timer: one card per beat, and a full sweep back to the start
    * once the row has reached the end.
    * ------------------------------------------------------------------ */
@@ -136,32 +165,34 @@ export default function CourseCardRow() {
   }, [resting, stepWidth]);
 
   return (
-    <div
-      ref={scrollerRef}
-      role="region"
-      aria-label="What to expect from the course — scrollable list of cards"
-      tabIndex={0}
-      data-reveal-group
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setHovered(true)}
-      onBlurCapture={() => setHovered(false)}
-      onPointerDown={pauseForInteraction}
-      onWheel={(event) => {
-        // only a horizontal gesture is meant as "I am moving this row myself"
-        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) pauseForInteraction();
-      }}
-      onKeyDown={pauseForInteraction}
-      className="course-cards marquee-column cursor-grab"
-    >
-      <ul className="flex items-stretch gap-[clamp(20px,1.2vw,23px)]">
-        {courseCards.map((card, index) => (
-          <li
-            key={card.number}
-            data-reveal
-            style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties}
-            className="w-[clamp(280px,17.45vw,335px)] shrink-0"
-          >
+    <div>
+      <div
+        ref={scrollerRef}
+        role="region"
+        aria-label="What to expect from the course — list of cards"
+        tabIndex={0}
+        data-reveal-group
+        onScroll={syncEdges}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocusCapture={() => setHovered(true)}
+        onBlurCapture={() => setHovered(false)}
+        onPointerDown={pauseForInteraction}
+        onWheel={(event) => {
+          // only a horizontal gesture is meant as "I am moving this row myself"
+          if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) pauseForInteraction();
+        }}
+        onKeyDown={pauseForInteraction}
+        className="course-cards marquee-column lg:cursor-grab"
+      >
+        <ul className="flex flex-col gap-[clamp(15px,1.2vw,23px)] lg:flex-row lg:items-stretch">
+          {courseCards.map((card, index) => (
+            <li
+              key={card.number}
+              data-reveal
+              style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties}
+              className="w-full lg:w-[clamp(280px,17.45vw,335px)] lg:shrink-0"
+            >
             <article className="flex h-[clamp(300px,17.7vw,340px)] flex-col justify-between rounded-[clamp(16px,1.04vw,20px)] bg-white px-[clamp(24px,1.875vw,36px)] pt-[clamp(20px,1.35vw,26px)] pb-[clamp(34px,2.3vw,44px)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_45px_-14px_rgba(0,0,0,0.65)]">
               <div className="flex items-center justify-between gap-3">
                 <span className="grid size-[clamp(39px,2.45vw,47px)] shrink-0 place-items-center rounded-full bg-gold">
@@ -195,7 +226,48 @@ export default function CourseCardRow() {
             </article>
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
+
+      {/* Desktop-only paging arrows. Boss: two buttons under the cards on
+          desktop for stepping left/right; mobile shows the cards stacked in
+          one column, so there is nothing to page through and they stay off. */}
+      <div className="marquee-column mt-[clamp(20px,1.7vw,34px)] hidden justify-start gap-[clamp(8px,0.66vw,12px)] lg:flex">
+        <button
+          type="button"
+          onClick={() => stepRow(-1)}
+          disabled={atStart}
+          aria-label="Previous course cards"
+          className="grid size-[clamp(38px,2.36vw,45px)] place-items-center rounded-full border border-white/30 text-white transition-colors duration-200 hover:border-gold hover:bg-gold hover:text-charcoal disabled:pointer-events-none disabled:opacity-30"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[45%]" fill="none">
+            <path
+              d="M15 5l-7 7 7 7"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => stepRow(1)}
+          disabled={atEnd}
+          aria-label="Next course cards"
+          className="grid size-[clamp(38px,2.36vw,45px)] place-items-center rounded-full border border-white/30 text-white transition-colors duration-200 hover:border-gold hover:bg-gold hover:text-charcoal disabled:pointer-events-none disabled:opacity-30"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[45%]" fill="none">
+            <path
+              d="M9 5l7 7-7 7"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
     </div>
   );
 }
