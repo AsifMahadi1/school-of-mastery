@@ -363,7 +363,7 @@ export default function Hero() {
         preload="auto"
         aria-hidden="true"
         tabIndex={-1}
-        className="absolute inset-0 z-0 h-full w-full scale-[1.08] object-cover grayscale"
+        className="absolute inset-0 z-0 h-full w-full scale-[1.35] object-cover grayscale"
       />
 
       {/* Darkening + bottom gradient into the black page background */}
@@ -384,12 +384,12 @@ export default function Hero() {
         }`}
       >
         <div
-          className="absolute inset-0 scale-[1.08] bg-cover bg-center grayscale"
+          className="absolute inset-0 scale-[1.35] bg-cover bg-center grayscale"
           style={{ backgroundImage: `url(${HERO_POSTER})` }}
         />
         <div
           ref={spotRef}
-          className="hero-spot absolute inset-0 scale-[1.08] bg-cover bg-center"
+          className="hero-spot absolute inset-0 scale-[1.35] bg-cover bg-center"
           style={{ backgroundImage: `url(${HERO_POSTER})` }}
         />
         {/* Same bottom fade as the live video above: the poster layers sit
