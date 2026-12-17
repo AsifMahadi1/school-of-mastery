@@ -392,6 +392,11 @@ export default function Hero() {
           className="hero-spot absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${HERO_POSTER})` }}
         />
+        {/* Same bottom fade as the live video above: the poster layers sit
+            after that gradient in the DOM and would otherwise end in a hard
+            edge against the black page. Re-applying it on top melts the
+            image's lower edge into the background while paused. */}
+        <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-black via-black/70 to-transparent" />
       </div>
 
       {/* Content */}
