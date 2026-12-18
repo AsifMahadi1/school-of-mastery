@@ -54,6 +54,47 @@ type RowProps = {
   onToggle: () => void;
 };
 
+/** Answer body: "- " lines become a bulleted list (with a bolder lead-in before
+ *  the first colon), every other line is its own paragraph. */
+function AnswerBody({ answer, missing }: { answer: string | null; missing: boolean }) {
+  const lines = (answer ?? FAQ_TODO_ANSWER).split("\n").filter((line) => line.trim() !== "");
+  const bullets = lines.filter((line) => line.startsWith("- ")).map((line) => line.slice(2));
+  const paragraphs = lines.filter((line) => !line.startsWith("- "));
+
+  return (
+    <div
+      className={`mt-[clamp(12px,1.22vw,23.5px)] max-w-[clamp(280px,40.6vw,780px)] pb-[clamp(0px,0.29vw,5.5px)] font-body text-[clamp(16px,0.975vw,18.75px)] leading-[clamp(20px,1.1719vw,22.5px)] font-light text-ink ${
+        missing ? "italic opacity-70" : ""
+      }`}
+    >
+      {paragraphs.map((line, index) => (
+        <p key={`p-${index}`} className={index > 0 ? "mt-[0.55em]" : undefined}>
+          {line}
+        </p>
+      ))}
+      {bullets.length > 0 ? (
+        <ul className={`list-disc space-y-[0.45em] pl-[1.15em] ${paragraphs.length > 0 ? "mt-[0.7em]" : ""}`}>
+          {bullets.map((line, index) => {
+            const split = line.indexOf(": ");
+            return (
+              <li key={`b-${index}`}>
+                {split > 0 ? (
+                  <>
+                    <span className="font-medium">{line.slice(0, split)}</span>
+                    {line.slice(split)}
+                  </>
+                ) : (
+                  line
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 function AccordionRow({ id, question, answer, open, onToggle }: RowProps) {
   const buttonId = `${id}-button`;
   const answerId = `${id}-answer`;
@@ -91,13 +132,7 @@ function AccordionRow({ id, question, answer, open, onToggle }: RowProps) {
         }`}
       >
         <div className="overflow-hidden">
-          <p
-            className={`mt-[clamp(12px,1.22vw,23.5px)] max-w-[clamp(280px,40.6vw,780px)] pb-[clamp(0px,0.29vw,5.5px)] font-body text-[clamp(16px,0.975vw,18.75px)] leading-[clamp(20px,1.1719vw,22.5px)] font-light text-ink ${
-              missing ? "italic opacity-70" : ""
-            }`}
-          >
-            {answer ?? FAQ_TODO_ANSWER}
-          </p>
+          <AnswerBody answer={answer} missing={missing} />
         </div>
       </div>
     </li>
