@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 
 import AskUsCard from "@/components/AskUsCard";
 import { faqDefaultOpen, faqTabs, FAQ_TODO_ANSWER } from "@/lib/faq";
@@ -148,6 +148,25 @@ export default function FaqPanel() {
   const tab = faqTabs[selected];
   const openIndex = openRows[tab.id] ?? null;
 
+  /* The two tabs have different content heights, and the panel used to jump
+     straight to the new size. Boss wants that shrink/grow to be a slow, soft
+     transition instead. So the list is a fixed-height box: the height is
+     measured after each render and written as a px value, which lets CSS
+     transition it (auto → auto is not animatable). A ResizeObserver keeps the
+     value right for accordion rows, resizes and late webfonts. */
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [listHeight, setListHeight] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const inner = innerRef.current;
+    if (!inner) return;
+    const measure = () => setListHeight(inner.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, []);
+
   const selectTab = (index: number) => {
     setSelected(index);
     tabRefs.current[index]?.focus();
@@ -208,6 +227,11 @@ export default function FaqPanel() {
             })}
           </div>
 
+          <div
+            style={listHeight === null ? undefined : { height: listHeight }}
+            className="overflow-hidden transition-[height] duration-[650ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none"
+          >
+            <div ref={innerRef}>
           {faqTabs.map((item, index) => {
             if (index !== selected) {
               // Inactive panels stay in the DOM so aria-controls always resolves.
@@ -250,6 +274,8 @@ export default function FaqPanel() {
               </div>
             );
           })}
+            </div>
+          </div>
         </div>
 
         {/* "Got more questions?" card — the section's bottom-left, in the panel's
