@@ -157,6 +157,26 @@ export default function FaqPanel() {
   const innerRef = useRef<HTMLDivElement>(null);
   const [listHeight, setListHeight] = useState<number | null>(null);
 
+  /* The active tab's black pill is one absolutely positioned element that
+     slides/resizes to whichever tab is selected, instead of each button
+     flipping its own background — Boss wants every such change to glide. */
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const measure = () => {
+      const button = list.querySelectorAll<HTMLElement>('[role="tab"]')[selected];
+      if (!button) return;
+      setPill({ x: button.offsetLeft, w: button.offsetWidth });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    void document.fonts?.ready.then(measure).catch(() => undefined);
+    return () => window.removeEventListener("resize", measure);
+  }, [selected]);
+
   useLayoutEffect(() => {
     const inner = innerRef.current;
     if (!inner) return;
@@ -196,11 +216,22 @@ export default function FaqPanel() {
         {/* Question column — first in the DOM so on mobile it sits above the card. */}
         <div className="md:col-start-2 md:row-start-1">
           <div
+            ref={tabListRef}
             role="tablist"
             aria-label="FAQ topics"
             onKeyDown={onTabKeyDown}
-            className="flex flex-wrap gap-[clamp(12px,1.25vw,24px)]"
+            className="relative flex flex-wrap gap-[clamp(12px,1.25vw,24px)]"
           >
+            {/* Sliding active pill — decorative, behind the labels. */}
+            <span
+              aria-hidden="true"
+              style={
+                pill
+                  ? { transform: `translate3d(${pill.x}px, 0, 0)`, width: `${pill.w}px` }
+                  : undefined
+              }
+              className="pointer-events-none absolute top-0 left-0 z-[1] h-[clamp(34px,2.34vw,45px)] w-0 rounded-full bg-ink transition-[transform,width] duration-[500ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none"
+            />
             {faqTabs.map((item, index) => {
               const active = item.id === tab.id;
               return (
@@ -217,11 +248,11 @@ export default function FaqPanel() {
                   aria-controls={`${uid}-panel-${item.id}`}
                   tabIndex={active ? 0 : -1}
                   onClick={() => setSelected(index)}
-                  className={`inline-flex h-[clamp(34px,2.34vw,45px)] w-[clamp(110px,11.15vw,214px)] items-center justify-center rounded-full px-[clamp(8px,1.04vw,20px)] font-body text-[clamp(15px,1.0125vw,19.5px)] leading-none transition-colors duration-200 ${
-                    active ? "bg-ink text-white" : "bg-white text-ink hover:bg-white/85"
+                  className={`relative inline-flex h-[clamp(34px,2.34vw,45px)] w-[clamp(110px,11.15vw,214px)] items-center justify-center rounded-full px-[clamp(8px,1.04vw,20px)] font-body text-[clamp(15px,1.0125vw,19.5px)] leading-none transition-colors duration-[500ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none ${
+                    active ? "bg-transparent text-white" : "bg-white text-ink hover:bg-white/85"
                   }`}
                 >
-                  {item.label}
+                  <span className="relative z-[2]">{item.label}</span>
                 </button>
               );
             })}
