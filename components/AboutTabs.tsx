@@ -15,12 +15,9 @@ import { aboutTabs, ABOUT_TODO } from "@/lib/about";
 export default function AboutTabs() {
   const [selected, setSelected] = useState(0);
 
-  /* The tabs have very different copy lengths, so the card changed height in a
-     jump. Boss wants every such resize to glide: the body is a fixed-height
-     box, measured after each render (auto → auto cannot transition) and kept
-     in sync by a ResizeObserver. */
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const [bodyHeight, setBodyHeight] = useState<number | null>(null);
+  /* The card's height is deliberately STATIC: all tabs are laid out in one
+     grid cell, so the tallest copy sets the height once and switching tabs
+     never resizes the box (Boss, Dec 2026). */
 
   /* Same treatment as the FAQ tabs: one black pill that slides and resizes to
      the selected tab instead of each button flipping its own background. */
@@ -40,16 +37,6 @@ export default function AboutTabs() {
     void document.fonts?.ready.then(measure).catch(() => undefined);
     return () => window.removeEventListener("resize", measure);
   }, [selected]);
-
-  useLayoutEffect(() => {
-    const body = bodyRef.current;
-    if (!body) return;
-    const measure = () => setBodyHeight(body.offsetHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(body);
-    return () => observer.disconnect();
-  }, []);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
@@ -110,33 +97,25 @@ export default function AboutTabs() {
         })}
       </div>
 
-      <div
-        style={bodyHeight === null ? undefined : { height: bodyHeight }}
-        className="overflow-hidden transition-[height] duration-[650ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none"
-      >
-        <div ref={bodyRef}>
-      {aboutTabs.map((item, index) => {
-        if (index !== selected) {
+      {/* Every panel is rendered in the SAME grid cell: the tallest sets the
+          card's height, so switching tabs never resizes the box (Boss Dec 2026).
+          Inactive panels stay in the layout but are invisible + aria-hidden. */}
+      <div className="grid">
+        {aboutTabs.map((item, index) => {
+          const active = index === selected;
+          const pending = item.paragraphs[0] === ABOUT_TODO;
           return (
             <div
               key={item.id}
               id={`about-panel-${item.id}`}
               role="tabpanel"
               aria-labelledby={`about-tab-${item.id}`}
-              hidden
-            />
-          );
-        }
-        const pending = item.paragraphs[0] === ABOUT_TODO;
-        return (
-          <div
-            key={item.id}
-            id={`about-panel-${item.id}`}
-            role="tabpanel"
-            aria-labelledby={`about-tab-${item.id}`}
-            tabIndex={0}
-            className="fade-swap pt-[clamp(28px,3.23vw,62px)] space-y-[clamp(10px,0.94vw,18px)] focus-visible:outline-none"
-          >
+              aria-hidden={active ? undefined : true}
+              tabIndex={active ? 0 : -1}
+              className={`col-start-1 row-start-1 pt-[clamp(28px,3.23vw,62px)] space-y-[clamp(10px,0.94vw,18px)] focus-visible:outline-none ${
+                active ? "fade-swap" : "invisible"
+              }`}
+            >
             {item.paragraphs.map((paragraph, i) => (
               <p
                 key={i}
@@ -158,8 +137,7 @@ export default function AboutTabs() {
             ))}
           </div>
         );
-      })}
-        </div>
+        })}
       </div>
     </>
   );
