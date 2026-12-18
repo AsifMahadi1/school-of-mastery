@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { aboutTabs, ABOUT_TODO } from "@/lib/about";
 
@@ -14,6 +14,23 @@ import { aboutTabs, ABOUT_TODO } from "@/lib/about";
  */
 export default function AboutTabs() {
   const [selected, setSelected] = useState(0);
+
+  /* The tabs have very different copy lengths, so the card changed height in a
+     jump. Boss wants every such resize to glide: the body is a fixed-height
+     box, measured after each render (auto → auto cannot transition) and kept
+     in sync by a ResizeObserver. */
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [bodyHeight, setBodyHeight] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const measure = () => setBodyHeight(body.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, []);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
@@ -63,6 +80,11 @@ export default function AboutTabs() {
         })}
       </div>
 
+      <div
+        style={bodyHeight === null ? undefined : { height: bodyHeight }}
+        className="overflow-hidden transition-[height] duration-[650ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none"
+      >
+        <div ref={bodyRef}>
       {aboutTabs.map((item, index) => {
         if (index !== selected) {
           return (
@@ -83,7 +105,7 @@ export default function AboutTabs() {
             role="tabpanel"
             aria-labelledby={`about-tab-${item.id}`}
             tabIndex={0}
-            className="fade-swap mt-[clamp(28px,3.23vw,62px)] space-y-[clamp(10px,0.94vw,18px)] focus-visible:outline-none"
+            className="fade-swap pt-[clamp(28px,3.23vw,62px)] space-y-[clamp(10px,0.94vw,18px)] focus-visible:outline-none"
           >
             {item.paragraphs.map((paragraph, i) => (
               <p
@@ -98,6 +120,8 @@ export default function AboutTabs() {
           </div>
         );
       })}
+        </div>
+      </div>
     </>
   );
 }
