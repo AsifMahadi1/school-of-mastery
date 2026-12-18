@@ -22,6 +22,25 @@ export default function AboutTabs() {
   const bodyRef = useRef<HTMLDivElement>(null);
   const [bodyHeight, setBodyHeight] = useState<number | null>(null);
 
+  /* Same treatment as the FAQ tabs: one black pill that slides and resizes to
+     the selected tab instead of each button flipping its own background. */
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const measure = () => {
+      const button = list.querySelectorAll<HTMLElement>('[role="tab"]')[selected];
+      if (!button) return;
+      setPill({ x: button.offsetLeft, w: button.offsetWidth });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    void document.fonts?.ready.then(measure).catch(() => undefined);
+    return () => window.removeEventListener("resize", measure);
+  }, [selected]);
+
   useLayoutEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
@@ -52,11 +71,22 @@ export default function AboutTabs() {
   return (
     <>
       <div
+        ref={tabListRef}
         role="tablist"
         aria-label="About topics"
         onKeyDown={onKeyDown}
-        className="flex flex-wrap gap-[clamp(8px,1.35vw,26px)]"
+        className="relative flex flex-wrap gap-[clamp(8px,1.35vw,26px)]"
       >
+        {/* Sliding active pill — decorative, behind the labels. */}
+        <span
+          aria-hidden="true"
+          style={
+            pill
+              ? { transform: `translate3d(${pill.x}px, 0, 0)`, width: `${pill.w}px` }
+              : undefined
+          }
+          className="pointer-events-none absolute top-0 left-0 z-[1] h-[clamp(34px,2.19vw,42px)] w-0 rounded-full bg-ink transition-[transform,width] duration-[500ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none"
+        />
         {aboutTabs.map((item, index) => {
           const active = index === selected;
           return (
@@ -70,11 +100,11 @@ export default function AboutTabs() {
               aria-controls={`about-panel-${item.id}`}
               tabIndex={active ? 0 : -1}
               onClick={() => setSelected(index)}
-              className={`h-[clamp(34px,2.19vw,42px)] shrink-0 grow basis-[clamp(96px,6.6vw,130px)] rounded-full px-[clamp(14px,1.04vw,20px)] font-body text-[clamp(13px,0.8625vw,16.5px)] leading-none font-normal transition-colors duration-200 ${
-                active ? "bg-ink text-white" : "bg-white text-ink hover:bg-white/80"
+              className={`relative h-[clamp(34px,2.19vw,42px)] shrink-0 grow basis-[clamp(96px,6.6vw,130px)] rounded-full px-[clamp(14px,1.04vw,20px)] font-body text-[clamp(13px,0.8625vw,16.5px)] leading-none font-normal transition-colors duration-[500ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none ${
+                active ? "bg-transparent text-white" : "bg-white text-ink hover:bg-white/80"
               }`}
             >
-              {item.label}
+              <span className="relative z-[2]">{item.label}</span>
             </button>
           );
         })}
