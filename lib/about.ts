@@ -35,10 +35,10 @@ export const aboutTabs: AboutTab[] = [
     id: "future-plan",
     label: "Passion & Plan",
     paragraphs: [
-      "American English fascinates me. I’ve worked really hard to master it. I’m still learning and improving. I love learning English, speaking it, teaching it, and spending time with it. I’m simply a huge fan of the English language!",
+      "American English fascinates me. I’ve worked really hard to master it. I’m still learning and improving. I love learning English, speaking it, teaching it, and spending time with it. **I’m simply a huge fan of the English language!**",
       "I read English books. Psychology and philosophy are my favorite genres.",
       "I also do voice art. After getting a lot of compliments on my voice, I took courses, worked on my pronunciation, articulation, and vocal techniques, and gradually became a professional voice artist.",
-      "My mission is to ensure every English learner develops clear, confident speech from the start.",
+      "**My mission** is to ensure every English learner develops clear, confident speech from the start.",
     ],
   },
 ];

@@ -114,7 +114,16 @@ export default function AboutTabs() {
                   pending ? "italic opacity-70" : ""
                 }`}
               >
-                {paragraph}
+                {/* **bold** in the copy renders as a real <strong>. */}
+                {paragraph.split(/\*\*(.+?)\*\*/g).map((part, partIndex) =>
+                  partIndex % 2 === 1 ? (
+                    <strong key={partIndex} className="font-semibold">
+                      {part}
+                    </strong>
+                  ) : (
+                    part
+                  ),
+                )}
               </p>
             ))}
           </div>
