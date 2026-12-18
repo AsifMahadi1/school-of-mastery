@@ -38,6 +38,6 @@ export type QuestionInput = z.infer<typeof questionSchema>;
 /** Client-side field list, so labels/placeholders live in one place. */
 export const askFields = {
   name: { label: "Your Name", placeholder: "Abdur Rahman" },
-  phone: { label: "Phone Number", placeholder: "+8801 3422 26242" },
+  phone: { label: "Phone Number", placeholder: "+8801342622626" },
   question: { label: "Your Question", placeholder: "Ask anything about the course…" },
 } as const;
