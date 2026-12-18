@@ -33,9 +33,18 @@ function Star({ className }: { className?: string }) {
       viewBox="0 0 95.1 90.45"
       preserveAspectRatio="none"
       aria-hidden="true"
-      className={`fill-gold ${className ?? ""}`}
+      className={`fill-gold stroke-gold ${className ?? ""}`}
     >
-      <path d="M47.55 0 L58.78 34.55 L95.1 34.55 L65.72 55.9 L76.94 90.45 L47.55 69.1 L18.16 90.45 L29.38 55.9 L0 34.55 L36.32 34.55 Z" />
+      {/* Same star, but the tips are stroke-rounded: a round line-join in the
+          star's own colour softens the five points (Boss: 'কোণাগুলো ধারালো …
+          হালকা একটু রাউন্ডেড'). */}
+      <path
+        d="M47.55 0 L58.78 34.55 L95.1 34.55 L65.72 55.9 L76.94 90.45 L47.55 69.1 L18.16 90.45 L29.38 55.9 L0 34.55 L36.32 34.55 Z"
+        strokeWidth="7"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        paintOrder="stroke"
+      />
     </svg>
   );
 }
