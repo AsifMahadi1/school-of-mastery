@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 
 import { watchRows, type WatchVideo } from "@/lib/watchRows";
-import ParticleField from "@/components/ParticleField";
+import MouseGlow from "@/components/MouseGlow";
 
 /**
  * Section 4 — "Watch more to make an informed decision" (id="#watch").
@@ -143,7 +143,7 @@ export default function WatchSection() {
       aria-labelledby="watch-heading"
       className="relative bg-black pb-[clamp(60px,8.28vw,159px)]"
     >
-      <ParticleField />
+      <MouseGlow />
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5">
         <h2 id="watch-heading" data-reveal className="font-display course-display text-gold uppercase">
           <span
