@@ -180,6 +180,35 @@ button:focus-visible,
   }
 }
 
+/* ---- Navbar mobile menu (the "three lines" toggle) ---------------------
+ * The panel's HEIGHT is animated in JS (Navbar measures the inner box, because
+ * `auto` → `auto` does not transition). The links inside get their own slower
+ * opacity + a few px of travel, so the menu reads as sliding down rather than
+ * appearing in one frame — Boss: "হঠাৎ নিচে চলে আসছে … স্মুথলি নেমে আসবে".
+ */
+.mobile-menu-panel {
+  transform: translateY(-10px);
+  opacity: 0;
+  transition:
+    transform 550ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mobile-menu-panel[data-open="true"] {
+  transform: none;
+  opacity: 1;
+  transition-delay: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-panel,
+  .mobile-menu-panel[data-open="true"] {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+}
+
 /* ---- Hero video controls vs the floating call/WhatsApp buttons ---------
  * The pair is `fixed` to the viewport's right edge (bottom-right corner), the
  * video controls row is pinned to the right edge of the max-1440px content

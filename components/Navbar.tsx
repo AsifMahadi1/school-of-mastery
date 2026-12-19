@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/lib/siteConfig";
 
 const SECTION_IDS = siteConfig.navLinks.map((link) => link.href.slice(1));
@@ -10,6 +10,24 @@ export default function Navbar() {
   const [active, setActive] = useState<string>(siteConfig.navLinks[0].href);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  /* Mobile menu: the panel's height is a px value so it can animate
+     (auto → auto does not transition). The inner box is always laid out, so it
+     can be measured while the menu is closed, and a ResizeObserver keeps the
+     number right when the links reflow (rotation, font swap). Boss (Dec 2026):
+     "থ্রী লাইনে ক্লিক করলে … হঠাৎ নিচে চলে আসছে … স্মুথলি নেমে আসবে". */
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [menuHeight, setMenuHeight] = useState(0);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const measure = () => setMenuHeight(el.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   /* Below the desktop breakpoint (xl) a subtle dark blurred bar keeps the
      links readable while scrolling. Desktop stays fully transparent at every
@@ -138,30 +156,40 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Full-width mobile menu */}
+      {/* Full-width mobile menu — slides down by animating the panel's measured
+          height (0 → px), with the links easing up a few pixels behind it.
+          `inert` keeps the closed links out of the tab order without the
+          display flip that used to make the panel appear in one frame. */}
       <div
         id="mobile-menu"
-        hidden={!menuOpen}
-        className="border-t border-white/10 bg-black/85 backdrop-blur-md xl:hidden"
+        inert={!menuOpen}
+        style={{ height: menuOpen ? menuHeight : 0 }}
+        className="overflow-hidden transition-[height,opacity] duration-[550ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none xl:hidden"
       >
-        <nav aria-label="Mobile" className="mx-auto w-full max-w-[1440px] px-5 py-3">
-          <ul className="flex flex-col">
-            {siteConfig.navLinks.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={active === link.href ? "true" : undefined}
-                  className={`block py-3 text-lg ${
-                    active === link.href ? "font-bold text-white" : "font-light text-white/70"
-                  }`}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div
+          ref={contentRef}
+          data-open={menuOpen ? "true" : undefined}
+          className="mobile-menu-panel border-t border-white/10 bg-black/85 backdrop-blur-md"
+        >
+          <nav aria-label="Mobile" className="mx-auto w-full max-w-[1440px] px-5 py-3">
+            <ul className="flex flex-col">
+              {siteConfig.navLinks.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    aria-current={active === link.href ? "true" : undefined}
+                    className={`block py-3 text-lg ${
+                      active === link.href ? "font-bold text-white" : "font-light text-white/70"
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </div>
     </header>
   );
