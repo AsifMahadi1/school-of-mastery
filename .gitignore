@@ -45,4 +45,4 @@ AGENTS.md
 Website - The School of Mastery/
 
 # large media (GitHub 100MB limit)
-public/videos/sim-racing.mp4
+# (the hero video IS tracked — Vercel builds from git and needs the file)
