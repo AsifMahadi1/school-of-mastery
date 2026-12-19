@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { reviews } from "@/lib/reviews";
 
@@ -43,9 +44,17 @@ export default function ReviewsCarousel() {
   const blockRef = useRef<HTMLDivElement | null>(null);
   const touchX = useRef<number | null>(null);
 
+  /* Quotes differ a lot in length, so the block used to resize in a jump when
+     the visitor switched review. The quote sits in a fixed-height box that is
+     re-measured per review and transitions — Boss: 'রিভিউ একটা থেকে আরেকটাতে
+     সুইচ করতে গেলে স্মুথ ট্রানজিশনের কথা মনে রেখো'. */
+  const quoteRef = useRef<HTMLDivElement | null>(null);
+  const [quoteHeight, setQuoteHeight] = useState<number | null>(null);
+
   const count = reviews.length;
   const review = reviews[active];
   const pendingReview = review.quote.startsWith("TODO(client)");
+  const paragraphs = review.quote.split("\n\n");
 
   const go = useCallback(
     (index: number) => setActive(((index % count) + count) % count),
@@ -103,6 +112,17 @@ export default function ReviewsCarousel() {
     };
   }, []);
 
+  /* ---- keep the quote box's height in sync (and animated) ---- */
+  useLayoutEffect(() => {
+    const el = quoteRef.current;
+    if (!el) return;
+    const measure = () => setQuoteHeight(el.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [active]);
+
   /* ---- keyboard on the avatar row ---- */
   const onKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
@@ -143,22 +163,31 @@ export default function ReviewsCarousel() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* quote + reviewer, faded on every change */}
+      {/* quote + reviewer, faded on every change; the box height eases too */}
+      <div
+        style={quoteHeight === null ? undefined : { height: quoteHeight }}
+        className="overflow-hidden transition-[height] duration-[650ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none"
+      >
+      <div ref={quoteRef}>
       <div
         id={`${uid}-review`}
         role="tabpanel"
         aria-labelledby={`${uid}-avatar-${active}`}
         tabIndex={-1}
-        className="fade-swap mx-auto mt-[clamp(24px,2.375vw,45.6px)] max-w-[clamp(300px,54.17vw,1040px)] text-center"
+        className="fade-swap mx-auto max-w-[clamp(300px,54.17vw,1040px)] pt-[clamp(24px,2.375vw,45.6px)] text-center"
         key={active}
       >
-        <p
-          className={`font-body text-[clamp(16px,1.113vw,21.375px)] leading-[clamp(22px,1.2695vw,24.375px)] font-light text-white ${
-            pendingReview ? "italic text-white/70" : ""
-          }`}
-        >
-          “{review.quote}”
-        </p>
+        {paragraphs.map((paragraph, index) => (
+          <p
+            key={index}
+            className={`font-body text-[clamp(16px,1.113vw,21.375px)] leading-[clamp(22px,1.2695vw,24.375px)] font-light text-white ${
+              index > 0 ? "mt-[0.85em]" : ""
+            } ${pendingReview ? "italic text-white/70" : ""}`}
+          >
+            {index === 0 ? `“${paragraph}` : paragraph}
+            {index === paragraphs.length - 1 ? "”" : ""}
+          </p>
+        ))}
         <p
           className={`mt-[clamp(16px,1.645vw,31.6px)] font-body text-[clamp(15px,1.0935vw,21px)] leading-[clamp(20px,1.3275vw,25.5px)] font-medium text-white ${
             pendingReview ? "italic font-normal text-white/70" : ""
@@ -166,13 +195,17 @@ export default function ReviewsCarousel() {
         >
           {review.name}
         </p>
-        <p
-          className={`font-body text-[clamp(14px,1.074vw,20.625px)] leading-[clamp(19px,1.29vw,24.75px)] font-light text-white ${
-            pendingReview ? "italic text-white/70" : ""
-          }`}
-        >
-          {review.location}
-        </p>
+        {review.location ? (
+          <p
+            className={`font-body text-[clamp(14px,1.074vw,20.625px)] leading-[clamp(19px,1.29vw,24.75px)] font-light text-white ${
+              pendingReview ? "italic text-white/70" : ""
+            }`}
+          >
+            {review.location}
+          </p>
+        ) : null}
+      </div>
+      </div>
       </div>
 
       {/* gold line 2 + the notch that points at the active avatar */}
@@ -229,7 +262,9 @@ export default function ReviewsCarousel() {
                 aria-label={
                   item.name.startsWith("TODO(client)")
                     ? `Review ${index + 1} — content not supplied yet`
-                    : `Review by ${item.name}, ${item.location}`
+                    : item.location
+                      ? `Review by ${item.name}, ${item.location}`
+                      : `Review by ${item.name}`
                 }
                 className={`grid size-[min(clamp(56px,4.95vw,95px),12vw)] place-items-center overflow-hidden rounded-full transition-colors duration-200 ${
                   selected
@@ -237,7 +272,19 @@ export default function ReviewsCarousel() {
                     : "bg-white hover:bg-white/80"
                 }`}
               >
-                {selected ? <AvatarPlaceholder /> : null}
+                {item.avatar ? (
+                  <Image
+                    src={item.avatar}
+                    alt=""
+                    width={200}
+                    height={200}
+                    className={`h-full w-full object-cover grayscale transition-opacity duration-300 ${
+                      selected ? "opacity-100" : "opacity-80"
+                    }`}
+                  />
+                ) : selected ? (
+                  <AvatarPlaceholder />
+                ) : null}
               </button>
             </li>
           );
