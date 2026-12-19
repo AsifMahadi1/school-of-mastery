@@ -45,4 +45,5 @@ AGENTS.md
 Website - The School of Mastery/
 
 # large media (GitHub 100MB limit)
-public/videos/sim-racing.mp4
+# The 30MB master stays out of git; the three hero renditions ARE the asset.
+media/*.mp4

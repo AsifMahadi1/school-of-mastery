@@ -29,8 +29,52 @@ function spotRadius(): number {
 
 const SPOT_LERP = 0.18;
 
-const HERO_VIDEO = "/videos/sim-racing.mp4";
+/**
+ * Hero video renditions (Boss, Dec 2026: "যাদের ইন্টারনেট কনেকশন দুর্বল, তাদের
+ * ক্ষেত্রে … সমস্যা হতে পারে … এটা কিভাবে সলভ করা যায়").
+ *
+ * The single 30MB 1080p file is gone: it was `preload="auto"`, so a phone on 3G
+ * started pulling 5.5Mbps the moment the page opened. There are now three
+ * renditions of the same 42s clip (24fps, light denoise, faststart) and the
+ * source is chosen from the viewport and the connection. On a weak link nothing
+ * is downloaded at all — the poster stays and the play control loads the
+ * smallest rendition on demand (a real user gesture, so browser policy is happy).
+ *
+ *   480p → 2.7MB   720p → 4.9MB   1080p → 10MB   (master: media/sim-racing-master.mp4)
+ */
+const HERO_VIDEO = {
+  low: "/videos/hero-480.mp4",
+  mid: "/videos/hero-720.mp4",
+  high: "/videos/hero-1080.mp4",
+} as const;
 const HERO_POSTER = "/images/hero-bg.jpg";
+
+type NetworkInformationLike = {
+  saveData?: boolean;
+  effectiveType?: string;
+  downlink?: number;
+};
+
+/**
+ * Which rendition to fetch, or "" for "poster only".
+ *
+ * Safari and Firefox have no Network Information API: with no data we assume a
+ * normal connection and pick by viewport, which is what every other site does.
+ * `saveData` and 2G/3G are respected because that is exactly the case Boss
+ * asked about.
+ */
+function pickHeroVideo(): string {
+  const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
+  if (connection?.saveData) return "";
+  const type = connection?.effectiveType;
+  if (type === "slow-2g" || type === "2g" || type === "3g") return "";
+
+  const width = window.innerWidth;
+  const wanted = width >= 1440 ? HERO_VIDEO.high : width >= 768 ? HERO_VIDEO.mid : HERO_VIDEO.low;
+  /* A "4g" that reports under ~1.5Mbps still cannot stream 1080p. */
+  if (connection?.downlink !== undefined && connection.downlink < 1.5) return HERO_VIDEO.low;
+  return wanted;
+}
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -54,8 +98,45 @@ export default function Hero() {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
+  /** "" = poster only (weak connection, or the visitor has not asked for video). */
+  const [videoSrc, setVideoSrc] = useState("");
 
   const paused = !playing;
+
+  /* Choose the rendition after the page has settled, so the video never
+   * competes with the poster (the hero's LCP) for bandwidth. */
+  useEffect(() => {
+    let cancelled = false;
+    const choose = () => {
+      if (cancelled) return;
+      const src = pickHeroVideo();
+      if (src) setVideoSrc(src);
+    };
+
+    if (document.readyState === "complete") {
+      const timer = window.setTimeout(choose, 300);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+      };
+    }
+
+    window.addEventListener("load", choose, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", choose);
+    };
+  }, []);
+
+  /* Once a source lands, load it and start it if the visitor has not paused. */
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !videoSrc) return;
+    video.load();
+    if (!manuallyPaused.current && heroVisible.current && document.visibilityState === "visible") {
+      void video.play().catch(() => undefined);
+    }
+  }, [videoSrc]);
 
   /* ------------------------------------------------------------------ *
    * 1. Autoplay with sound, with the one-time-gesture unmute fallback.
@@ -307,6 +388,13 @@ export default function Hero() {
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
+    /* Nothing was downloaded (weak connection): the play control is the visitor
+     * explicitly asking for the video, so fetch the lightest rendition. */
+    if (!videoSrc) {
+      manuallyPaused.current = false;
+      setVideoSrc(HERO_VIDEO.low);
+      return;
+    }
     if (video.paused) {
       manuallyPaused.current = false;
       void video.play().catch(() => undefined);
@@ -314,7 +402,7 @@ export default function Hero() {
       manuallyPaused.current = true;
       video.pause();
     }
-  }, []);
+  }, [videoSrc]);
 
   const toggleMute = useCallback(() => {
     const video = videoRef.current;
@@ -356,11 +444,11 @@ export default function Hero() {
       {/* Background video (design is black & white → CSS grayscale) */}
       <video
         ref={videoRef}
-        src={HERO_VIDEO}
+        src={videoSrc || undefined}
         poster={HERO_POSTER}
         loop
         playsInline
-        preload="auto"
+        preload="none"
         aria-hidden="true"
         tabIndex={-1}
         className="absolute inset-0 z-0 h-full w-full scale-[1.35] object-cover grayscale"
