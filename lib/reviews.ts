@@ -26,7 +26,7 @@ export const reviews: Review[] = [
   {
     quote:
       "I never truly realized the importance of English—not even during my university years—as much as I do now. After thinking about it for a long time and searching for the right opportunity, I finally decided to join this course, although I was quite nervous and full of doubts at the beginning. To be honest, I never imagined that I would finish the course with such a high level of satisfaction.",
-    name: "Lima Vabi",
+    name: "Lima Rahman",
     location: "Rajbari",
     avatar: "/images/reviews/lima-vabi.jpg",
   },

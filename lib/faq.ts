@@ -29,7 +29,7 @@ export const FAQ_TODO_QUESTIONS = "TODO(client): the questions for this tab have
 export const faqTabs: FaqTab[] = [
   {
     id: "this-course",
-    label: "This Course",
+    label: "Course Details",
     items: [
       {
         question: "What will I learn from this course?",
@@ -74,7 +74,7 @@ export const faqTabs: FaqTab[] = [
   },
   {
     id: "zero-to-one",
-    label: "Zero to One",
+    label: "Related Questions",
     items: [
       {
         question: "Do you provide class recordings?",
