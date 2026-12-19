@@ -62,8 +62,8 @@ export default function AboutSection() {
             <Image
               src="/images/about-me.png"
               alt="Black-and-white portrait of the course instructor, arms crossed"
-              width={1024}
-              height={1536}
+              width={890}
+              height={1112}
               sizes="(min-width: 768px) 43vw, 72vw"
               className="h-auto w-full grayscale"
             />
