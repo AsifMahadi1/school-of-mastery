@@ -44,8 +44,15 @@ const INITIAL_SETS = 4;
 /** A short pause after a touch/drag is released, before the marquee resumes. */
 const RESUME_DELAY_MS = 900;
 
-/** The mockup's 16:9 card: 335px wide at 1920, ~78% of the viewport on phones. */
-const CARD_WIDTH = "w-[78vw] shrink-0 sm:w-[clamp(280px,17.45vw,335px)]";
+/**
+ * The mockup's 16:9 card: 335px wide at 1920. On phones two cards have to fit
+ * inside the strip's column (100vw minus the 20px gutter on each side) with
+ * room for the gap and the right-hand fade, so the phone width is derived from
+ * the viewport instead of a bare 78vw — that showed one card and a sliver of the
+ * next (Boss, Dec 2026).
+ */
+const CARD_WIDTH =
+  "w-[calc(50vw-42px)] shrink-0 sm:w-[clamp(280px,17.45vw,335px)]";
 /** 22px at 1920 — the mockup's gap between the strip's cards. */
 const CARD_GAP = "gap-[clamp(20px,1.15vw,22px)]";
 /** Small radius, per the mockup. */
@@ -79,7 +86,7 @@ function CardFace({ item }: { item: VideoItem }) {
         src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
         alt=""
         fill
-        sizes="(min-width: 640px) 335px, 78vw"
+        sizes="(min-width: 640px) 335px, calc(50vw - 42px)"
         className="object-cover"
       />
       <PlayIcon />
