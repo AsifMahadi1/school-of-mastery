@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
-import { reviews } from "@/lib/reviews";
+import { reviews, type Review } from "@/lib/reviews";
 
 /**
  * Section 7's interactive half — the quote, the gold line with the sliding
@@ -33,6 +33,45 @@ function AvatarPlaceholder() {
   );
 }
 
+/** The quote + name + place for one reviewer (shared by the incoming and the
+ *  outgoing panel so the crossfade has something to fade out). */
+function ReviewText({ item }: { item: Review }) {
+  const pending = item.quote.startsWith("TODO(client)");
+  const paragraphs = item.quote.split("\n\n");
+
+  return (
+    <>
+      {paragraphs.map((paragraph, index) => (
+        <p
+          key={index}
+          className={`font-body text-[clamp(16px,1.113vw,21.375px)] leading-[clamp(22px,1.2695vw,24.375px)] font-light text-white ${
+            index > 0 ? "mt-[0.85em]" : ""
+          } ${pending ? "italic text-white/70" : ""}`}
+        >
+          {index === 0 ? `“${paragraph}` : paragraph}
+          {index === paragraphs.length - 1 ? "”" : ""}
+        </p>
+      ))}
+      <p
+        className={`mt-[clamp(16px,1.645vw,31.6px)] font-body text-[clamp(15px,1.0935vw,21px)] leading-[clamp(20px,1.3275vw,25.5px)] font-medium text-white ${
+          pending ? "italic font-normal text-white/70" : ""
+        }`}
+      >
+        {item.name}
+      </p>
+      {item.location ? (
+        <p
+          className={`font-body text-[clamp(14px,1.074vw,20.625px)] leading-[clamp(19px,1.29vw,24.75px)] font-light text-white ${
+            pending ? "italic text-white/70" : ""
+          }`}
+        >
+          {item.location}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 export default function ReviewsCarousel() {
   const uid = useId();
   const [active, setActive] = useState(0);
@@ -52,9 +91,20 @@ export default function ReviewsCarousel() {
   const [quoteHeight, setQuoteHeight] = useState<number | null>(null);
 
   const count = reviews.length;
-  const review = reviews[active];
-  const pendingReview = review.quote.startsWith("TODO(client)");
-  const paragraphs = review.quote.split("\n\n");
+
+  /* The review that is fading out. Keeping it mounted on an overlay is what
+     makes the switch a crossfade instead of a one-frame swap (Boss: "এক ব্যক্তি
+     থেকে আরেক ব্যক্তিতে সুইচ … হঠাৎ করে হচ্ছে"). */
+  const [leaving, setLeaving] = useState<number | null>(null);
+  const lastActive = useRef(active);
+
+  useEffect(() => {
+    if (lastActive.current === active) return;
+    setLeaving(lastActive.current);
+    lastActive.current = active;
+    const timer = window.setTimeout(() => setLeaving(null), 640);
+    return () => window.clearTimeout(timer);
+  }, [active]);
 
   const go = useCallback(
     (index: number) => setActive(((index % count) + count) % count),
@@ -168,50 +218,32 @@ export default function ReviewsCarousel() {
         style={quoteHeight === null ? undefined : { height: quoteHeight }}
         className="overflow-hidden transition-[height] duration-[650ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none"
       >
-      <div ref={quoteRef}>
+      <div ref={quoteRef} className="relative">
       <div
         id={`${uid}-review`}
         role="tabpanel"
         aria-labelledby={`${uid}-avatar-${active}`}
         tabIndex={-1}
-        className="fade-swap mx-auto max-w-[clamp(300px,54.17vw,1040px)] pt-[clamp(24px,2.375vw,45.6px)] text-center"
+        className="review-in mx-auto max-w-[clamp(300px,54.17vw,1040px)] pt-[clamp(24px,2.375vw,45.6px)] text-center"
         key={active}
       >
-        {paragraphs.map((paragraph, index) => (
-          <p
-            key={index}
-            className={`font-body text-[clamp(16px,1.113vw,21.375px)] leading-[clamp(22px,1.2695vw,24.375px)] font-light text-white ${
-              index > 0 ? "mt-[0.85em]" : ""
-            } ${pendingReview ? "italic text-white/70" : ""}`}
-          >
-            {index === 0 ? `“${paragraph}` : paragraph}
-            {index === paragraphs.length - 1 ? "”" : ""}
-          </p>
-        ))}
-        <p
-          className={`mt-[clamp(16px,1.645vw,31.6px)] font-body text-[clamp(15px,1.0935vw,21px)] leading-[clamp(20px,1.3275vw,25.5px)] font-medium text-white ${
-            pendingReview ? "italic font-normal text-white/70" : ""
-          }`}
-        >
-          {review.name}
-        </p>
-        {review.location ? (
-          <p
-            className={`font-body text-[clamp(14px,1.074vw,20.625px)] leading-[clamp(19px,1.29vw,24.75px)] font-light text-white ${
-              pendingReview ? "italic text-white/70" : ""
-            }`}
-          >
-            {review.location}
-          </p>
-        ) : null}
+        <ReviewText item={reviews[active]} />
       </div>
+      {leaving !== null && leaving !== active ? (
+        <div
+          aria-hidden="true"
+          className="review-out pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[clamp(300px,54.17vw,1040px)] pt-[clamp(24px,2.375vw,45.6px)] text-center"
+        >
+          <ReviewText item={reviews[leaving]} />
+        </div>
+      ) : null}
       </div>
       </div>
 
       {/* gold line 2 + the notch that points at the active avatar */}
       <div
         aria-hidden="true"
-        className="relative mt-[clamp(26px,2.5vw,48px)] h-[clamp(20px,2.14vw,41px)]"
+        className="reviews-notch-line relative mt-[clamp(26px,2.5vw,48px)] h-[clamp(20px,2.14vw,41px)]"
         style={{ "--notch": `${notch}px` } as React.CSSProperties}
       >
         <span
@@ -266,10 +298,10 @@ export default function ReviewsCarousel() {
                       ? `Review by ${item.name}, ${item.location}`
                       : `Review by ${item.name}`
                 }
-                className={`grid size-[min(clamp(56px,4.95vw,95px),12vw)] place-items-center overflow-hidden rounded-full transition-colors duration-200 ${
+                className={`grid size-[min(clamp(56px,4.95vw,95px),12vw)] place-items-center overflow-hidden rounded-full border-[clamp(2px,0.16vw,3px)] transition-colors duration-[450ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none ${
                   selected
-                    ? "border-[clamp(2px,0.16vw,3px)] border-gold bg-[#e5e5e5]"
-                    : "bg-white hover:bg-white/80"
+                    ? "border-gold bg-[#e5e5e5]"
+                    : "border-transparent bg-white hover:bg-white/80"
                 }`}
               >
                 {item.avatar ? (

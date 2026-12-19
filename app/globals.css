@@ -504,9 +504,78 @@ button:focus-visible,
  * The second gold line carries a notch that points at the active avatar: the
  * two line segments are cut around a clamp-sized V whose x offset rides in
  * --notch (set from the live avatar geometry).
+ *
+ * --notch is REGISTERED as a length so it can transition: a plain custom
+ * property is not animatable, so the V jumped from avatar to avatar while the
+ * quote faded (Boss: "এক ব্যক্তি থেকে আরেক ব্যক্তিতে সুইচ করার বিষয়টা হঠাৎ করে
+ * হচ্ছে"). The whole switch now glides: notch 550ms, quote crossfades in/out.
  */
+@property --notch {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .reviews-notch {
   --notch-w: clamp(36px, 2.71vw, 52px);
+}
+
+/* The transition has to sit on the element that CARRIES the inline --notch —
+ * that is what changes (the block above only inherits it), so a transition on
+ * .reviews-notch never fires. */
+.reviews-notch-line {
+  transition: --notch 550ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviews-notch-line {
+    transition: none;
+  }
+}
+
+/* The review swap is a CROSSFADE: the outgoing quote stays on an overlay and
+ * fades away under the incoming one, so there is never an empty frame or a
+ * one-frame pop. Paired with the measured height transition. */
+@keyframes review-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes review-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.review-in {
+  animation: review-in 560ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.review-out {
+  animation: review-out 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-in,
+  .review-out {
+    animation: none;
+  }
+
+  /* with no crossfade the old copy must disappear in the same frame */
+  .review-out {
+    opacity: 0;
+  }
 }
 
 /* Swap-in animation for tabbed content (reviews quote, About tabs). */
