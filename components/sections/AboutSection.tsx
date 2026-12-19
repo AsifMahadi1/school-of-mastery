@@ -63,7 +63,7 @@ export default function AboutSection() {
                 tall one. Two <Image>s, one hidden per breakpoint. */}
             <Image
               src="/images/about-me-mobile.png"
-              alt="Black-and-white portrait of the course instructor, arms crossed"
+              alt="Mohammad Ali Siddiki, English teacher and founder of The School of Mastery"
               width={890}
               height={1112}
               sizes="72vw"
@@ -71,7 +71,7 @@ export default function AboutSection() {
             />
             <Image
               src="/images/about-me.png"
-              alt="Black-and-white portrait of the course instructor, arms crossed"
+              alt="Mohammad Ali Siddiki, English teacher and founder of The School of Mastery"
               width={1024}
               height={1536}
               sizes="43vw"
