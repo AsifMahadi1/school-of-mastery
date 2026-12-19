@@ -127,7 +127,7 @@ export default function Hero() {
   }, [videoSrc]);
 
   /* ------------------------------------------------------------------ *
-   * 1. Autoplay with sound, with the one-time-gesture unmute fallback.
+   * 1. Muted autoplay. Sound is opt-in through the speaker control only.
    * ------------------------------------------------------------------ */
   useEffect(() => {
     const video = videoRef.current;
@@ -154,45 +154,13 @@ export default function Hero() {
     syncTime();
     syncDuration();
 
-    let cleanupGesture: (() => void) | null = null;
-
-    const start = async () => {
-      // Try unmuted autoplay first — most browsers reject it (NotAllowedError).
-      video.muted = false;
-      try {
-        await video.play();
-        return;
-      } catch {
-        /* blocked: fall back to muted autoplay + first-gesture unmute */
-      }
-
+    /* MUTED BY DEFAULT (sir's instruction via Boss, Dec 2026): a hero video that
+     * starts with sound startles people — "বিশেষ করে মাঝরাতে কেউ ওয়েবসাইটটা লোড
+     * করলে". So there is no unmuted attempt and no first-gesture unmute: the
+     * clip plays silent and ONLY the speaker control can turn sound on. */
+    const start = () => {
       video.muted = true;
-      try {
-        await video.play();
-      } catch {
-        /* autoplay fully blocked — the user can start it from the control */
-      }
-
-      const gestures: Array<keyof WindowEventMap> = ["pointerdown", "keydown", "touchend"];
-      /* The first gesture unmutes the video — except when it lands on the MUTE
-       * button itself, where the control must win: clicking the speaker fired
-       * this handler (pointerdown → muted = false) AND then toggleMute (click →
-       * muted = true), netting out to no change so the first click read as dead.
-       * Any use of the speaker also disarms the gesture, so a later click
-       * elsewhere can never silently undo the user's mute choice. */
-      const unmute = (event: Event) => {
-        const target = event.target instanceof Element ? event.target : null;
-        if (!target?.closest("[data-mute-toggle]")) {
-          video.muted = false;
-          void video.play().catch(() => undefined);
-        }
-        cleanupGesture?.();
-      };
-      cleanupGesture = () => {
-        gestures.forEach((event) => window.removeEventListener(event, unmute));
-        cleanupGesture = null;
-      };
-      gestures.forEach((event) => window.addEventListener(event, unmute, { passive: true }));
+      void video.play().catch(() => undefined);
     };
 
     void start();
@@ -204,7 +172,6 @@ export default function Hero() {
       video.removeEventListener("timeupdate", syncTime);
       video.removeEventListener("loadedmetadata", syncDuration);
       video.removeEventListener("durationchange", syncDuration);
-      cleanupGesture?.();
     };
   }, []);
 
