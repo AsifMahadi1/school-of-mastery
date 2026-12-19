@@ -59,13 +59,23 @@ export default function AboutSection() {
             data-reveal="photo"
             className="pointer-events-none mx-auto mb-[clamp(20px,2vw,38px)] w-[72%] max-w-[360px] [--reveal-delay:140ms] md:absolute md:bottom-0 md:-left-[3.36%] md:mb-0 md:w-[43.5%] md:max-w-none"
           >
+            {/* Boss: phones get the newer portrait, desktop keeps the original
+                tall one. Two <Image>s, one hidden per breakpoint. */}
             <Image
-              src="/images/about-me.png"
+              src="/images/about-me-mobile.png"
               alt="Black-and-white portrait of the course instructor, arms crossed"
               width={890}
               height={1112}
-              sizes="(min-width: 768px) 43vw, 72vw"
-              className="h-auto w-full grayscale"
+              sizes="72vw"
+              className="h-auto w-full grayscale md:hidden"
+            />
+            <Image
+              src="/images/about-me.png"
+              alt="Black-and-white portrait of the course instructor, arms crossed"
+              width={1024}
+              height={1536}
+              sizes="43vw"
+              className="hidden h-auto w-full grayscale md:block"
             />
           </div>
 
