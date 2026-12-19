@@ -239,7 +239,7 @@ export default function WatchSection() {
                         {row.label}
                       </span>
                       <span className="mt-[clamp(6px,0.63vw,12px)] block font-body text-[clamp(13px,0.6225vw,12px)] leading-snug text-white/60">
-                        {row.videos.length} videos
+                        {row.videoCount ?? row.videos.length} videos
                       </span>
                       {target ? (
                         <a
