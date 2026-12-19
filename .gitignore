@@ -45,4 +45,6 @@ AGENTS.md
 Website - The School of Mastery/
 
 # large media (GitHub 100MB limit)
-# (the hero video IS tracked — Vercel builds from git and needs the file)
+# the hero renditions in public/videos ARE tracked (Vercel builds from git);
+# the 30MB master lives in media/ and is local-only, for future re-encodes.
+media/*.mp4

@@ -29,8 +29,35 @@ function spotRadius(): number {
 
 const SPOT_LERP = 0.18;
 
-const HERO_VIDEO = "/videos/sim-racing.mp4";
+/**
+ * Hero video renditions (Boss, Dec 2026: "প্রথমে হিরো সেকশনের Image টা দিয়ে
+ * ওয়েবসাইট লোড হবে। এরপর পুরো ওয়েবসাইট লোড হওয়ার পর ভিডিওটা লোড হওয়া শুরু
+ * করবে, ভিডিও লোড হওয়া শুরু হলেই প্লে হওয়া শুরু হবে").
+ *
+ * So: `preload="none"` + the poster paints the first frame of the page, the
+ * source is only attached after the window `load` event (nothing competes with
+ * the poster/JS/fonts), and playback starts on `canplay` if the hero is still
+ * on screen. The single 30MB 1080p file is replaced by three renditions of the
+ * same 42s clip (24fps, light denoise, faststart) picked by viewport width, so
+ * a phone fetches 2.7MB instead of 30MB. Weak connections still load a video
+ * (Boss chose that over the poster-only variant).
+ *
+ *   480p → 2.7MB   720p → 4.9MB   1080p → 10MB   (master: media/sim-racing-master.mp4)
+ */
+const HERO_VIDEO = {
+  low: "/videos/hero-480.mp4",
+  mid: "/videos/hero-720.mp4",
+  high: "/videos/hero-1080.mp4",
+} as const;
 const HERO_POSTER = "/images/hero-bg.jpg";
+
+/** Phone → 480p, tablet/small laptop → 720p, desktop → 1080p. */
+function pickHeroVideo(): string {
+  const width = window.innerWidth;
+  if (width >= 1280) return HERO_VIDEO.high;
+  if (width >= 768) return HERO_VIDEO.mid;
+  return HERO_VIDEO.low;
+}
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -54,8 +81,50 @@ export default function Hero() {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
+  /** "" until the page has finished loading — the poster is the first paint. */
+  const [videoSrc, setVideoSrc] = useState("");
 
   const paused = !playing;
+
+  /* Attach the source only after the page's own load event, so the video never
+   * competes with the poster, the fonts or the hydration. */
+  useEffect(() => {
+    let cancelled = false;
+    const choose = () => {
+      if (!cancelled) setVideoSrc(pickHeroVideo());
+    };
+
+    if (document.readyState === "complete") {
+      const timer = window.setTimeout(choose, 0);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+      };
+    }
+
+    window.addEventListener("load", choose, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", choose);
+    };
+  }, []);
+
+  /* Fetch the chosen rendition, then start as soon as it can play — but only if
+   * the visitor has not paused it and the hero is actually on screen. */
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !videoSrc) return;
+
+    const onCanPlay = () => {
+      if (manuallyPaused.current) return;
+      if (!heroVisible.current || document.visibilityState !== "visible") return;
+      void video.play().catch(() => undefined);
+    };
+
+    video.load();
+    video.addEventListener("canplay", onCanPlay);
+    return () => video.removeEventListener("canplay", onCanPlay);
+  }, [videoSrc]);
 
   /* ------------------------------------------------------------------ *
    * 1. Autoplay with sound, with the one-time-gesture unmute fallback.
@@ -307,6 +376,12 @@ export default function Hero() {
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
+    /* The visitor pressed play before the page finished loading: fetch now. */
+    if (!videoSrc) {
+      manuallyPaused.current = false;
+      setVideoSrc(pickHeroVideo());
+      return;
+    }
     if (video.paused) {
       manuallyPaused.current = false;
       void video.play().catch(() => undefined);
@@ -314,7 +389,7 @@ export default function Hero() {
       manuallyPaused.current = true;
       video.pause();
     }
-  }, []);
+  }, [videoSrc]);
 
   const toggleMute = useCallback(() => {
     const video = videoRef.current;
@@ -356,11 +431,11 @@ export default function Hero() {
       {/* Background video (design is black & white → CSS grayscale) */}
       <video
         ref={videoRef}
-        src={HERO_VIDEO}
+        src={videoSrc || undefined}
         poster={HERO_POSTER}
         loop
         playsInline
-        preload="auto"
+        preload="none"
         aria-hidden="true"
         tabIndex={-1}
         className="absolute inset-0 z-0 h-full w-full scale-[1.35] object-cover grayscale"
